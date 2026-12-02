@@ -13,6 +13,15 @@ make_pce_output <- function(...) {
 
 # pce_validate_output() ---------------------------------------------------
 
+test_that("pce_validate_output() accepts distinct joint keys", {
+  good <- make_pce_output(
+    country_code = rep("AAA", 3),
+    year = c(2010, 2010, 2011),
+    reporting_level = c("national", "urban", "national")
+  )
+  expect_no_error(pce_validate_output(pce = good, detail = FALSE))
+})
+
 test_that("pce_validate_output() errors when reporting_level has invalid value", {
   bad <- make_pce_output(reporting_level = c("national", "urban", "invalid"))
   expect_error(pce_validate_output(pce = bad, detail = FALSE))
@@ -49,7 +58,8 @@ test_that("pce_validate_output() errors on duplicate key values", {
     year            = c(2010, 2010, 2012),
     reporting_level = c("national", "national", "rural")
   )
-  expect_error(pce_validate_output(pce = bad, detail = FALSE))
+  expect_error(pce_validate_output(pce = bad, detail = FALSE),
+               "no duplicate records in key variables")
 })
 
 test_that("pce_validate_output() errors when data is NULL", {
@@ -61,4 +71,3 @@ test_that("pce_validate_output() errors when data is NULL", {
 test_that("aux_pce() requires GitHub and filesystem access", {
   skip("requires GitHub and filesystem access")
 })
-

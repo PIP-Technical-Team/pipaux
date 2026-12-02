@@ -12,6 +12,14 @@ make_gdp_output <- function(...) {
 
 # gdp_validate_output() ---------------------------------------------------
 
+test_that("gdp_validate_output() accepts distinct joint keys", {
+  good <- make_gdp_output(
+    country_code = rep("AAA", 3),
+    year = c(2010, 2010, 2011),
+    reporting_level = c("national", "urban", "national")
+  )
+  expect_no_error(gdp_validate_output(gdp = good, detail = FALSE))
+})
 
 test_that("gdp_validate_output() errors when reporting_level has invalid value", {
   bad <- make_gdp_output(reporting_level = c("national", "urban", "invalid"))
@@ -54,7 +62,8 @@ test_that("gdp_validate_output() errors on duplicate key values", {
     year            = c(2010, 2010, 2012),
     reporting_level = c("national", "national", "rural")
   )
-  expect_error(gdp_validate_output(gdp = bad, detail = FALSE))
+  expect_error(gdp_validate_output(gdp = bad, detail = FALSE),
+               "no duplicate records in key variables")
 })
 
 test_that("gdp_validate_output() errors when data is NULL", {
@@ -66,4 +75,3 @@ test_that("gdp_validate_output() errors when data is NULL", {
 test_that("aux_gdp() requires GitHub and filesystem access", {
   skip("requires GitHub and filesystem access")
 })
-
