@@ -325,7 +325,7 @@ pce_validate_output <- function(pce, detail = getOption("pipaux.detail.output"))
     #               pce_domain, description = "`pce_domain` values within range") |>
     validate_cols(not_na, country_code, year, reporting_level,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(country_code, year, reporting_level),
+    validate_if(assertr::is_uniq(country_code, year, reporting_level),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 
@@ -337,4 +337,3 @@ pce_validate_output <- function(pce, detail = getOption("pipaux.detail.output"))
   }
 
 }
-

@@ -409,7 +409,7 @@ gdp_validate_output <- function(gdp, detail = getOption("pipaux.detail.output"))
     #               gdp_domain, description = "`gdp_domain` values within range") |>
     validate_cols(not_na, country_code, year, reporting_level,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(country_code, year, reporting_level),
+    validate_if(assertr::is_uniq(country_code, year, reporting_level),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 
@@ -419,4 +419,3 @@ gdp_validate_output <- function(gdp, detail = getOption("pipaux.detail.output"))
   if (any(validation_record[["type"]] == "error")){
     get_error_validation(validation_record, detail)
   }}
-
