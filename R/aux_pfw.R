@@ -481,8 +481,11 @@ pfw_validate_output <- function(pfw, detail = getOption("pipaux.detail.output"))
 
   report <- data_validation_report()
 
+  # `aux_pfw_clean()` takes `region_code` from the country list, so the allowed
+  # codes are the ones the country list is checked against
+  # (`cl_validate_raw()`), not the codes of the raw PFW file.
   validate(pfw, name = "PFW output data validation") |>
-    validate_cols(in_set(c("EAP", "ECA", "LAC", "MNA", "NAC", "SAR", "SSA")),
+    validate_cols(in_set(c("SSF", "LCN", "MEA", "ECS", "EAS", "SAS", "NAC")),
                   region_code, description = "`region_code` values within range") |>
     validate_if(is.character(country_code),
                 description = "`country_code` should be character") |>

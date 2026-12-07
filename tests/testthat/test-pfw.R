@@ -68,7 +68,7 @@ make_pfw_raw <- function(...) {
 
 make_pfw_output <- function(...) {
   dt <- data.table::data.table(
-    region_code        = c("SSA", "EAP"),
+    region_code        = c("SSF", "EAS"),
     country_code       = c("AAA", "BBB"),
     reg_pcn            = c("SSA", "EAP"),
     ctryname           = c("Country A", "Country B"),
@@ -207,7 +207,25 @@ test_that("pfw_validate_output() accepts valid output pfw data", {
 })
 
 test_that("pfw_validate_output() errors when region_code has invalid value", {
-  bad <- make_pfw_output(region_code = c("SSA", "INVALID"))
+  bad <- make_pfw_output(region_code = c("SSF", "INVALID"))
+  expect_error(pfw_validate_output(pfw = bad, detail = FALSE))
+})
+
+test_that("pfw_validate_output() accepts the country list's region codes", {
+  # aux_pfw_clean() replaces region_code with the country list's value, so
+  # the output check must accept exactly those codes.
+  country_list_codes <- c("SSF", "LCN", "MEA", "ECS", "EAS", "SAS", "NAC")
+
+  for (code in country_list_codes) {
+    valid <- make_pfw_output(region_code = c(code, code))
+    expect_no_error(pfw_validate_output(pfw = valid, detail = FALSE))
+  }
+})
+
+test_that("pfw_validate_output() rejects the raw PFW file's region codes", {
+  # "SAR" and "SSA" are codes of the raw file; they are not in the country
+  # list, so they cannot come out of aux_pfw_clean().
+  bad <- make_pfw_output(region_code = c("SAR", "SSA"))
   expect_error(pfw_validate_output(pfw = bad, detail = FALSE))
 })
 
@@ -294,7 +312,7 @@ test_that("aux_pfw_clean() updates region_code from country_list", {
   testthat::local_mocked_bindings(
     load_aux_data = function(measure, verbose = FALSE) {
       if (identical(measure, "country_list")) {
-        return(data.table::data.table(country_code = "AAA", region_code = "SSA"))
+        return(data.table::data.table(country_code = "AAA", region_code = "SSF"))
       }
       data.table::data.table()
     },
@@ -304,7 +322,7 @@ test_that("aux_pfw_clean() updates region_code from country_list", {
   out <- aux_pfw_clean(raw)
 
   expect_identical(out$country_code, "AAA")
-  expect_identical(out$region_code, "SSA")
+  expect_identical(out$region_code, "SSF")
 })
 
 test_that("aux_pfw_clean() preserves main and alternative welfare rows with distinct is_alt_welf", {
@@ -315,7 +333,7 @@ test_that("aux_pfw_clean() preserves main and alternative welfare rows with dist
       if (identical(measure, "country_list")) {
         return(data.table::data.table(
           country_code = c("AAA", "BBB"),
-          region_code  = c("SSA", "EAP")
+          region_code  = c("SSF", "EAS")
         ))
       }
       data.table::data.table()
