@@ -118,7 +118,7 @@ countries_validate_output <- function(countries, detail = getOption("pipaux.deta
                   world_code, description = "`world_code` values within range") |>
     validate_cols(not_na, country_code,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(country_code),
+    validate_if(assertr::is_uniq(country_code),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 
