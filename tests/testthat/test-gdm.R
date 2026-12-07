@@ -161,3 +161,19 @@ test_that("aux_gdm() requires GitHub and filesystem access", {
   skip("requires GitHub and filesystem access")
 })
 
+# gdm_inventory_path() -----------------------------------------------------
+
+test_that("gdm_inventory_path() follows the pipeline folder in use", {
+  withr::local_options(pipfun.main_dir = "/Volumes/any-name/PIP_pipeline")
+
+  expect_identical(
+    as.character(gdm_inventory_path()),
+    "/Volumes/any-name/PIP_pipeline/_inventory/inventory.fst"
+  )
+})
+
+test_that("gdm_inventory_path() errors when the pipeline folder is not set", {
+  withr::local_options(pipfun.main_dir = NULL)
+
+  expect_error(gdm_inventory_path(), "pipeline folder is not set")
+})
