@@ -341,7 +341,7 @@ gdm_validate_raw <- function(gdm, detail = getOption("pipaux.detail.raw")){
     validate_cols(is.logical, Comment, description = "Comment should be logical") |>
     validate_cols(not_na, CountryCode, Coverage, SurveyTime, DataType,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(CountryCode, Coverage, SurveyTime, DataType),
+    validate_if(assertr::is_uniq(CountryCode, Coverage, SurveyTime, DataType),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 
@@ -400,7 +400,7 @@ gdm_validate_output <- function(gdm, detail = getOption("pipaux.detail.output"))
                 description = "`pcn_survey_id` should be character") |>
     validate_cols(not_na, country_code, year, reporting_level,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(country_code, year, reporting_level, welfare_type),
+    validate_if(assertr::is_uniq(country_code, year, reporting_level, welfare_type),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 

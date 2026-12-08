@@ -94,7 +94,7 @@ sna_validate_raw <- function(sna, detail = getOption("pipaux.detail.raw")){
                 description = "`sourcePCE` should be logical") |>
     validate_cols(not_na, countrycode, year,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(countrycode, year),
+    validate_if(assertr::is_uniq(countrycode, year),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 
@@ -135,7 +135,7 @@ sna_fy_validate_raw <- function(sna_fy, detail = getOption("pipaux.detail.raw"))
                 description = "`Day` should be numeric") |>
     validate_cols(not_na, Code, Month, Day,
                   description = "no missing values in key variables") |>
-    # validate_if(is_uniq(Code, LongName),
+    # validate_if(assertr::is_uniq(Code, LongName),
     #             description = "no duplicate records in key variables") |>
     add_results(report)
 

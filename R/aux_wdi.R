@@ -130,7 +130,7 @@ wdi_validate_raw <- function(wdi, detail = getOption("pipaux.detail.raw")){
                 description = "`NY.GDP.PCAP.KD` should be numeric") |>
     validate_cols(not_na, country_code, year,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(country_code, year),
+    validate_if(assertr::is_uniq(country_code, year),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 

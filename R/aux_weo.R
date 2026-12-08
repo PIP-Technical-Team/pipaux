@@ -234,7 +234,7 @@ weo_validate_output <- function(weo, detail = getOption("pipaux.detail.output"))
                 description = "`weo_gdp` should be numeric") |>
     validate_cols(not_na, country_code, year,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(country_code, year),
+    validate_if(assertr::is_uniq(country_code, year),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 
@@ -296,7 +296,7 @@ weo_validate_raw <- function(weo, detail = getOption("pipaux.detail.raw")){
                 description = "`Estimates Start After` should be character") |>
     validate_cols(not_na, ISO, `WEO Subject Code`,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(ISO, `WEO Subject Code`),
+    validate_if(assertr::is_uniq(ISO, `WEO Subject Code`),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 
