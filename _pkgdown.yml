@@ -1,4 +1,89 @@
 url: https://pip-technical-team.github.io/pipaux/
 template:
   bootstrap: 5
-
+  bslib:
+    primary: '#096054'
+    navbar-bg: '#102a43'
+home:
+  title: Manage auxiliary data by release
+  description: Load versioned reference inputs and follow the maintenance workflow for CPI, PPP,
+    population and other tables.
+navbar:
+  light_switch: false
+  bg: dark
+  type: dark
+  structure:
+    left:
+    - intro
+    - reference
+    - articles
+    - news
+    - ecosystem
+    right:
+    - search
+    - github
+  components:
+    ecosystem:
+      text: PIP ecosystem
+      href: https://pip-technical-team.github.io/metapip/
+reference:
+- title: Auxiliary tables
+  contents:
+  - aux_censoring
+  - aux_countries
+  - aux_country_list
+  - aux_cp
+  - aux_cpi
+  - aux_dictionary
+  - aux_fun
+  - aux_gdm
+  - aux_gdp
+  - aux_income_groups
+  - aux_indicators
+  - aux_maddison
+  - aux_metadata
+  - aux_metadata_update
+  - aux_metaregion
+  - aux_missing_data
+  - aux_nan
+  - aux_npl
+  - aux_pce
+  - aux_pfw
+  - aux_pfw_key
+  - aux_pl
+  - aux_pl_clean
+  - aux_pop
+  - aux_pop_update
+  - aux_ppp
+  - aux_regions
+  - aux_sna
+  - aux_wdi
+  - aux_wdi_update
+  - aux_weo
+  - aux_weo_clean
+- title: Validation
+  contents:
+  - clean_validation_report
+  - get_error_validation
+- title: Updates and versions
+  contents:
+  - compare_vintage_versions
+  - get_gh
+  - pipaux_get_versioning
+  - pipaux_set_versioning
+  - save_aux_to_gh
+  - update_aux_measures
+- title: Other functions and data
+  contents:
+  - clean_cp_names
+  - compare_aux_releases
+  - compare_aux_vintages
+  - fake_aux_sna
+  - get_from_auxenv
+  - load_cpi
+  - merger_aux
+  - pip_aux_save
+  - pipaux-stamp-options
+  - pipaux_reset_stamp_options
+  - pipaux_set_stamp_option
+  - send_report

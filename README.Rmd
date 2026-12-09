@@ -13,7 +13,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-# pipaux
+# pipaux <img src="man/figures/logo.svg" align="right" width="104" alt="" />
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/PIP-Technical-Team/pipaux/workflows/R-CMD-check/badge.svg)](https://github.com/PIP-Technical-Team/pipaux/actions?workflow=R-CMD-check)
