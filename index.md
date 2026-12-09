@@ -5,8 +5,29 @@ pipaux · Data pipeline
 Load versioned reference inputs and follow the maintenance workflow for
 CPI, PPP, population and other tables.
 
-[Start here](#start-here)[Function
+[Install](#installation)[Start here](#start-here)[Function
 reference](https://pip-technical-team.github.io/pipaux/reference/index.md)
+
+A poverty estimate needs the right price, purchasing power and
+population inputs for its release. pipaux maintains the versions of
+those reference tables. Start with the CPI read below. Use the update
+guide when you are maintaining a release.
+
+## Installation
+
+The installer follows the GitHub dependency revisions recorded in
+`DESCRIPTION`. Working with release tables also requires access to the
+PIP data store.
+
+``` r
+
+if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak")
+pak::pak("PIP-Technical-Team/pipaux@PROD", dependencies = NA)
+library(pipaux)
+```
+
+For coordinated setup and pinned versions, see the [MetaPIP setup
+guide](https://pip-technical-team.github.io/metapip/articles/getting-started.html).
 
 ## Start here
 
@@ -39,7 +60,37 @@ Understand how auxiliary data are versioned.
 
 View the original auxiliary pipeline slide deck.
 
-## Installation
+## Where it fits
 
-For a coordinated installation, use the [MetaPIP setup
-guide](https://pip-technical-team.github.io/metapip/articles/getting-started.html).
+pipaux supplies versioned CPI, PPP, population and other auxiliary
+inputs used when pipdata prepares surveys and when the platform reports
+estimates.
+
+**From inputs to indicators** · Prepare data → Estimate indicators →
+Serve results
+
+### Prepare
+
+- [pipaux](https://pip-technical-team.github.io/pipaux/)
+- [pipdata](https://pip-technical-team.github.io/pipdata/)
+- [pipload](https://pip-technical-team.github.io/pipload/)
+
+### Estimate
+
+- [wbpip](https://pip-technical-team.github.io/wbpip/)
+- [pipster](https://pip-technical-team.github.io/pipster/)
+
+### Serve
+
+- [pipapi](https://pip-technical-team.github.io/pipapi/)
+
+### Set up and coordinate
+
+- [metapip](https://pip-technical-team.github.io/metapip/)
+- [pipfun](https://pip-technical-team.github.io/pipfun/)
+- [pipsystem](https://pip-technical-team.github.io/pipsystem/)
+
+### Test separately
+
+- [pipfaker (in
+  progress)](https://pip-technical-team.github.io/pipfaker/)
