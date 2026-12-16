@@ -117,10 +117,7 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
          y <- tolower(welfare_type)
          y <- fifelse(y == "x", "consumption", "income")
 
-         z <- fifelse(country_code %in% c("CHN", "IDN", "IND"),
-                      "national", pop_data_level)
-
-         list(x, y, z)
+         list(x, y, pop_data_level)
        }
   ]
 
