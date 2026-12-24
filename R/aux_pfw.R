@@ -154,17 +154,9 @@ aux_pfw_clean <- function(y) {
 
   x <- x[country_code %in% cl$country_code]
 
-  cl_uni <- unique(cl[, .(country_code, region_code)])
-
-  x <- joyn::joyn(
-    x,
-    cl_uni,
-    by = "country_code",
-    match_type = "m:1",
-    keep = "left",
-    update_values = TRUE,
-    reportvar = FALSE
-  )
+  # PFW is the source of truth: `region_code` stays as the PFW file has it.
+  # It is not replaced with the country list's value. If the two disagree,
+  # the country list is the one to fix.
 
   x <- unique(x) # remove duplicates
   return(x)

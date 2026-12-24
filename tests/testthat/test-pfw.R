@@ -277,10 +277,12 @@ test_that("pfw_validate_output() errors when data is NULL", {
 
 # aux_pfw() / aux_pfw_update() --------------------------------------------
 
-test_that("aux_pfw_clean() updates region_code from country_list", {
+test_that("aux_pfw_clean() keeps the PFW region code when the country list differs", {
+  # PFW is the source of truth. The country list here puts the country in
+  # another region, with another code; the PFW value must survive.
   raw <- data.table::data.table(
     code = "AAA",
-    region = "BAD_REGION",
+    region = "SAR",
     ref_year = 2019,
     survname = "SURV_A",
     comparability = 1,
@@ -294,7 +296,7 @@ test_that("aux_pfw_clean() updates region_code from country_list", {
   testthat::local_mocked_bindings(
     load_aux_data = function(measure, verbose = FALSE) {
       if (identical(measure, "country_list")) {
-        return(data.table::data.table(country_code = "AAA", region_code = "SSA"))
+        return(data.table::data.table(country_code = "AAA", region_code = "MEA"))
       }
       data.table::data.table()
     },
@@ -304,7 +306,7 @@ test_that("aux_pfw_clean() updates region_code from country_list", {
   out <- aux_pfw_clean(raw)
 
   expect_identical(out$country_code, "AAA")
-  expect_identical(out$region_code, "SSA")
+  expect_identical(out$region_code, "SAR")
 })
 
 test_that("aux_pfw_clean() preserves main and alternative welfare rows with distinct is_alt_welf", {
