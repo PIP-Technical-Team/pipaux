@@ -176,7 +176,7 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
   ##  ............................................................................
   ##  Merge with inventory                                                    ####
 
-  inv <- fst::read_fst("Y:\\PIP_ingestion_pipeline_v2\\_inventory\\inventory.fst",
+  inv <- fst::read_fst(gdm_inventory_path(),
                        as.data.table = TRUE)
 
   # Create survey_id column
@@ -412,3 +412,28 @@ gdm_validate_output <- function(gdm, detail = getOption("pipaux.detail.output"))
   }
 }
 
+
+#' Path of the survey inventory that GDM is merged with
+#'
+#' Built from the pipeline folder in use (`options(pipfun.main_dir)`), so it
+#' works wherever the pipeline drive is attached, not only on a Windows
+#' machine that maps it as `Y:`.
+#'
+#' @return Character path of `_inventory/inventory.fst`.
+#' @keywords internal
+gdm_inventory_path <- function() {
+
+  main_dir <- getOption("pipfun.main_dir")
+
+  if (is.null(main_dir) || !nzchar(main_dir)) {
+    cli::cli_abort(
+      c(
+        "The pipeline folder is not set.",
+        i = "Set {.code options(pipfun.main_dir = ...)} or call
+             {.fn pipfun::setup_working_release}."
+      )
+    )
+  }
+
+  return(fs::path(main_dir, "_inventory", "inventory.fst"))
+}
