@@ -139,7 +139,7 @@ incgroup_validate_output <- function(incgroup, detail = getOption("pipaux.detail
                 description = "`ssa_subregion_code` should be character") |>
     validate_cols(not_na, country_code, year_data,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(country_code, year_data),
+    validate_if(assertr::is_uniq(country_code, year_data),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 

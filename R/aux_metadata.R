@@ -313,7 +313,7 @@ metadata_validate_raw <- function(metadata, detail = getOption("pipaux.detail.ra
                 description = "`coverage_notes` should be character") |>
     validate_cols(not_na, svy_id,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(svy_id),
+    validate_if(assertr::is_uniq(svy_id),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 
@@ -369,7 +369,7 @@ metadata_validate_output <- function(metadata, detail = getOption("pipaux.detail
                   distribution_type, description = "`distribution_type` values within range") |>
     validate_cols(not_na, country_code, year, welfare_type,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(country_code, year, welfare_type),
+    validate_if(assertr::is_uniq(country_code, year, welfare_type),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 

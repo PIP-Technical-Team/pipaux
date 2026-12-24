@@ -220,7 +220,7 @@ cl_validate_raw <- function(cl, detail = getOption("pipaux.detail.raw")){
                   world_code, description = "`world_code` values within range") |>
     validate_cols(not_na, country_code,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(country_code),
+    validate_if(assertr::is_uniq(country_code),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 

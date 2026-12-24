@@ -148,7 +148,7 @@ pl_validate_output <- function(pl, detail = getOption("pipaux.detail.output")){
                 description = "`ppp_year` should be numeric") |>
     validate_cols(not_na, name, ppp_year,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(name, ppp_year),
+    validate_if(assertr::is_uniq(name, ppp_year),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 

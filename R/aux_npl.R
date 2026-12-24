@@ -125,7 +125,7 @@ npl_validate_raw <- function(npl, detail = getOption("pipaux.detail.raw")){
                 description = "`footnote` should be character") |>
     validate_cols(not_na, countrycode, year,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(countrycode, year),
+    validate_if(assertr::is_uniq(countrycode, year),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 
@@ -166,7 +166,7 @@ npl_validate_output <- function(npl, detail = getOption("pipaux.detail.output"))
                 description = "`footnote` should be character") |>
     validate_cols(not_na, country_code, year,
                   description = "no missing values in key variables") |>
-    validate_if(is_uniq(country_code, year),
+    validate_if(assertr::is_uniq(country_code, year),
                 description = "no duplicate records in key variables") |>
     add_results(report)
 
