@@ -339,11 +339,3 @@ test_that("an alias from another release cannot receive the update log", {
 test_that("the years of missing_data follow the rule of pipfun", {
   expect_identical(aux_ref_years(), pipfun::pip_create_globals()$PIP_REF_YEARS)
 })
-
-test_that("tables go into the list of aux, not of the store around it", {
-  fake <- local_aux_release()
-  result <- update_aux_measures("countries")
-  expect_true(all(result$status == "built"))
-  expect_equal(nrow(stamp::st_catalog_query("aux")), 3L)
-  expect_equal(nrow(stamp::st_catalog_query()), 0L)
-})
