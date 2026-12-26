@@ -4,8 +4,10 @@
 get_month_number <- function(month) {
 
   vapply(month, function(month){
-    # The files use English names; as.Date() would use the computer's language
-    as.numeric(match(tolower(substr(month, 1, 3)), tolower(month.abb)))
+    # The files use English names, full or of three letters; as.Date() would
+    # use the computer's language
+    m <- match(tolower(month), tolower(c(month.name, month.abb)))
+    as.numeric((m - 1) %% 12 + 1)
   }, FUN.VALUE = numeric(1),
      USE.NAMES = FALSE)
 

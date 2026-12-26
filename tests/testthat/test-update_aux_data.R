@@ -199,6 +199,30 @@ test_that("GDP is saved without a text round trip before copying", {
   expect_equal(sum(fake$events == "tree aux_sna"), 2L)
 })
 
+test_that("a GDP saved just before its record was lost still sends its copy", {
+  fake <- local_aux_release()
+  inputs <- .AUX_INPUTS
+  inputs$gdp$parents <- NULL
+  testthat::local_mocked_bindings(
+    .AUX_INPUTS = inputs,
+    aux_gdp_update = function(...) {
+      data.table(country_code = "AAA", reporting_level = "national",
+                 year = 2000, gdp = 2)
+    },
+    .package = "pipaux"
+  )
+  local({
+    testthat::local_mocked_bindings(
+      .st_execution_success = function(...) stop("drive lost"),
+      .package = "stamp"
+    )
+    expect_identical(update_aux_measures("gdp")$status, "failed")
+  })
+  expect_null(fake$copy)
+  expect_identical(update_aux_measures("gdp")$status, "unchanged")
+  expect_identical(fake$copy$gdp, 2)
+})
+
 test_that("a second refusal to write leaves unrelated tables free to run", {
   fake <- local_aux_release()
   save <- stamp::st_save
@@ -303,9 +327,41 @@ test_that("GDM uses only the grouped inventory rows read during planning", {
   expect_identical(read_ids(), c("REVISED", "B"))
 })
 
+test_that("on Windows, where stamp writes addresses in lower case, tables keep their names", {
+  skip_on_os("linux") # the rule needs a disk that ignores capitals
+  fake <- local_aux_release()
+  testthat::local_mocked_bindings(
+    .st_normalize_path = function(path) tolower(as.character(fs::path_norm(path))),
+    .package = "stamp"
+  )
+  first <- update_aux_measures("countries")
+  expect_identical(first$measure, c("country_list", "pfw", "countries"))
+  fake$input$pfw[1, year := 2012]
+  expect_identical(aux_pending("pfw")$measure, "pfw")
+  fake$input$pfw[1, code := "ZZZ"]
+  bad <- update_aux_measures("countries")
+  expect_identical(bad[status != "skipped", measure], c("pfw", "countries"))
+})
+
+test_that("the order of the sources and functions is the same in any language", {
+  fake <- local_aux_release()
+  aux_use_release()
+  sha <- c("o/aux_sna@b:sna.csv" = "1", "o/aux_sna@b:sna_metadata.csv" = "2")
+  codes <- function(locale) {
+    withr::local_locale(c(LC_COLLATE = locale))
+    lapply(names(.AUX_INPUTS), aux_request, input = list(), sources = sha,
+           values = 1)
+  }
+  other <- tryCatch(codes("en_US.UTF-8"), warning = function(w) NULL)
+  skip_if(is.null(other), "no en_US.UTF-8 here")
+  expect_identical(codes("C"), other)
+})
+
 test_that("fiscal months are English in any session", {
   withr::local_locale(c(LC_TIME = "C"))
   expect_identical(get_month_number(month.name), as.numeric(1:12))
+  expect_identical(get_month_number(c("jul", "JULY", "Junk", "Marketing")),
+                   c(7, 7, NA, NA))
   expect_identical(days_in_month(c("February", "July", NA), c(2024, 2023, 2020)),
                    c(29, 31, NA_real_))
 })

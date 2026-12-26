@@ -229,7 +229,9 @@ aux_source_state <- function(files, update, verbose) {
 )
 
 aux_code_hash <- function(measure, ns = asNamespace("pipaux")) {
-  functions <- sort(c(paste0("aux_", measure), .AUX_CODE[[measure]]))
+  # "radix": the same order in every language, or the hash would differ
+  functions <- sort(c(paste0("aux_", measure), .AUX_CODE[[measure]]),
+                    method = "radix")
   hashes    <- vapply(functions, \(f) {
     # stamp joins several spaces into one, also inside a text
     text <- c(deparse(formals(get(f, ns))), deparse(body(get(f, ns))))
@@ -284,6 +286,12 @@ aux_table_path <- \(measure) {
   as.character(fs::path(get_from_auxenv("aux_data_path"), measure, ext = "qs2"))
 }
 
+# The table of an address. Compare names, not addresses: on Windows stamp
+# gives them back in lower case.
+aux_table_name <- \(path) {
+  as.character(fs::path_ext_remove(fs::path_file(path)))
+}
+
 # The measures and everything they are made from, inputs first
 aux_with_inputs <- function(measures, inputs = .AUX_INPUTS) {
   ordered <- character()
@@ -300,7 +308,7 @@ aux_request <- function(measure, input, sources, values) {
   component <- function(x) {
     list(hash = hash_code(x), algorithm = "siphash13", schema = "pipaux-1")
   }
-  files <- sort(names(sources))
+  files <- sort(names(sources) %||% character(), method = "radix")
   list(
     schema  = 1L,
     path    = aux_table_path(measure),
@@ -325,8 +333,7 @@ aux_request <- function(measure, input, sources, values) {
 # versions of its parents.
 aux_builder <- function(args, files, values, published) {
   function(path, parents) {
-    name <- function(p) as.character(fs::path_ext_remove(fs::path_file(p)))
-    measure <- name(path)
+    measure <- aux_table_name(path)
     fun <- get(paste0("aux_", measure), envir = asNamespace("pipaux"))
     # Collecting validation details must never let an invalid table through.
     old <- options(pipaux.detail.raw = FALSE, pipaux.detail.output = FALSE)
@@ -337,7 +344,7 @@ aux_builder <- function(args, files, values, published) {
     .pipaux$collect <- list(
       id = measure, files = files[[measure]], value_input = values[[measure]],
       parents = stats::setNames(vapply(parents, `[[`, "", "version_id"),
-                         vapply(parents, \(p) name(p$path), ""))
+                         vapply(parents, \(p) aux_table_name(p$path), ""))
     )
     call_args <- args[names(args) %in% names(formals(fun))]
     tryCatch(
@@ -443,15 +450,13 @@ aux_plan <- function(measures, inputs, args = NULL, reviewed = character()) {
       waiting <- rbind(waiting, list(m, "blocked", reason, msg, NA_character_))
     }
   }
-  todo <- names(requests)
-  paths <- if (length(todo)) aux_table_path(todo)
-  plan <- if (length(todo)) {
+  plan <- if (length(requests)) {
     stamp::st_plan_rebuild(
-      paths, include_targets = TRUE, requests = unname(requests)
+      aux_table_path(names(requests)), include_targets = TRUE,
+      requests = unname(requests)
     )
   }
-  list(plan = plan, waiting = waiting, files = files, values = values,
-       names = stats::setNames(as.character(todo), paths))
+  list(plan = plan, waiting = waiting, files = files, values = values)
 }
 
 aux_make <- function(measures, update_args = list(action = "update"),
@@ -466,10 +471,13 @@ aux_make <- function(measures, update_args = list(action = "update"),
     run$plan, aux_builder(update_args, run$files, run$values, published)
   )
   out <- data.table(
-    measure = unname(run$names[result$path]),
+    measure = aux_table_name(result$path),
     result[c("status", "reason", "msg", "version_id")]
   )
-  for (m in intersect(out[status == "built", measure], names(published))) {
+  # "unchanged" too: the drive can be lost after a save and before its record,
+  # and then the copy of that save has not gone out.
+  sent <- out[status %in% c("built", "unchanged"), measure]
+  for (m in intersect(sent, names(published))) {
     tryCatch(do.call(save_aux_to_gh, published[[m]]), error = function(e) {
       out[measure == m, msg := paste("Saved, but its copy did not reach",
                                      "GitHub:", conditionMessage(e))]

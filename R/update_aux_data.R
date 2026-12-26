@@ -61,7 +61,7 @@ aux_pending <- function(measures = NULL) {
   if (!is.null(run$plan)) {
     plan <- run$plan
     pending <- rbind(pending, data.table(
-      measure = unname(run$names[plan$path]),
+      measure = aux_table_name(plan$path),
       status = plan$decision, reason = plan$reason
     ))
   }
