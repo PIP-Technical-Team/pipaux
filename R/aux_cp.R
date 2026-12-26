@@ -50,6 +50,12 @@ aux_cp_clean <- function(x,
 
   ## Key Indicators ----------
 
+  # One row per country and year. These indicators do not depend on the PPP
+  # year, so they are taken before the merge with chart5, which has one row for
+  # each PPP year and would repeat them.
+  by_year <- data.table::copy(dl$KI5_KI6_KI7)
+  setorder(by_year, country_code, reporting_year)
+
   key_indicators <- merge(
     dl$KI1,
     dl$KI5_KI6_KI7,
@@ -82,17 +88,17 @@ aux_cp_clean <- function(x,
       "mpm_headcount",
       "ppp_year"
     )],
-    reporting_pop = key_indicators[, c(
+    reporting_pop = by_year[, c(
       "country_code",
       "reporting_year",
       "reporting_pop"
     )],
-    gni = key_indicators[, c(
+    gni = by_year[, c(
       "country_code",
       "reporting_year",
       "gni"
     )],
-    gdp_growth = key_indicators[, c(
+    gdp_growth = by_year[, c(
       "country_code",
       "reporting_year",
       "gdp_growth"
@@ -261,7 +267,8 @@ aux_cp_clean <- function(x,
         "shared_prosperity",
         "ppp_year",
         "reporting_level"
-      )]
+      )],
+    venn = dl$chart5_venn_mrv
   )
 
   cp <- list(
@@ -328,6 +335,7 @@ clean_cp_names <- function(x) {
         survey_coverage == "N", "national",
         survey_coverage == "R", "rural",
         survey_coverage == "U", "urban",
+        survey_coverage == "O", "other",
         default = ""
       )
       )]
@@ -370,7 +378,8 @@ aux_cp_update <- function(owner   = getOption("pipfun.ghowner"),
       "indicator_values_country_chart5",
       "indicator_values_country_chart3",
       "indicator_values_country_chart6_KI4",
-      "indicator_values_country_KI5_KI6_KI7"
+      "indicator_values_country_KI5_KI6_KI7",
+      "indicator_values_country_chart5_venn_mrv"
     )
 
 

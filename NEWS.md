@@ -5,6 +5,16 @@
 - `aux_missing_data()` saves `welfare_type` again: income for high income
   countries, consumption for the others. It now reads the `income_groups` table,
   so that table must be updated first.
+- `aux_regions()` keeps the seven official World Bank regions again.
+- `aux_country_list()` uses the code SAR for South Asia in the older PIP regions
+  (`regionpcn_code`), because SAS is the official region. The table is now also
+  made again when `aux_country_list_update()` changes.
+- `aux_gdm()` names the newest version of a grouped survey, not the first one of
+  the inventory.
+- `aux_cp()` gives two different years of income per person and of GDP growth.
+  Before, 23 countries had the same year twice.
+- `aux_cp()` saves the table for the Venn chart (`charts$venn`) again, with the
+  coverage "other".
 
 # pipaux 0.2.0
 This version is for the development of the new pipeline. Main branch is DEV_v2. 
