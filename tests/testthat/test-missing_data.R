@@ -125,6 +125,27 @@ test_that("one value of GDP or PCE, at any level, is enough", {
   expect_identical(years_listed(x, "CCC"), integer(0))
 })
 
+test_that("the order in which GDP and PCE are sorted does not matter", {
+  expected <- run_missing_data()$x
+
+  inputs <- missing_data_inputs()
+  data.table::setkeyv(inputs$gdp, c("year", "country_code"))
+  data.table::setkeyv(inputs$pce, c("reporting_level", "year"))
+
+  expect_equal(run_missing_data(inputs)$x, expected)
+
+  # One value of GDP for one country and one of PCE for another
+  inputs     <- missing_data_inputs()
+  inputs$gdp <- inputs$gdp[country_code == "AAA" & year == 2001]
+  inputs$pce <- inputs$pce[country_code == "BBB" & year == 2000]
+  data.table::setkeyv(inputs$gdp, c("year", "country_code"))
+
+  x <- run_missing_data(inputs)$x
+
+  expect_identical(years_listed(x, "AAA"), c(2000L, 2002L, 2003L))
+  expect_identical(years_listed(x, "BBB"), 2001:2003)
+})
+
 test_that("a country without surveys is listed in every year", {
   x <- run_missing_data()$x
 
@@ -253,4 +274,5 @@ test_that("the saved table has one row per country and year", {
     c("country_code", "year", "reporting_pop", "region_code", "welfare_type")
   )
   expect_true(all(saved$x$reporting_pop == 100))
+  expect_type(saved$x$year, "double")
 })

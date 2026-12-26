@@ -59,32 +59,22 @@ aux_missing_data <- function(action  = c("update", "load"),
 
     ref_years <- gls$PIP_REF_YEARS
 
-    # Prepare NAC data ------
+    # Country-years with national accounts (NAC) ------
 
-    # Standardize ^_data_level ^_domain column names
-    setnames(pce, names(pce) ,sub("^pce[_]", "nac_", names(pce)))
-    setnames(gdp, names(gdp) ,sub("^gdp[_]", "nac_", names(gdp)))
-
-    nac <- joyn::joyn(gdp, pce,
-                       by         = c(
-                         "country_code", "year", "reporting_level"),
-                       match_type = "1:1",
-                       reportvar  = FALSE,
-                       verbose    = FALSE,
-                       keep       = "full")
-
-    nac <-
-      nac[year %in% ref_years
-      ][,
-        intersect("nac_domain", names(nac)) := NULL]
-
-
+    # One value of GDP or PCE, at any reporting level, is enough. A row without
+    # a value is not data: the GDP table keeps such rows, for example where a
+    # forecast is missing.
+    nac <- unique(rbind(
+      gdp[!is.na(gdp), .(country_code, year)],
+      pce[!is.na(pce), .(country_code, year)]
+    ))
 
     # Prepare Grid of all countries and ref years ---------
 
     cl <- cl[, c("country_code", "region_code")]
 
-    gr <- CJ(cl$country_code, ref_years)
+    # as.numeric: `year` is saved as a double, as in the other tables
+    gr <- CJ(cl$country_code, as.numeric(ref_years))
     setnames(gr, c("country_code", "year"))
 
     setorder(gr, country_code, year)
@@ -146,24 +136,9 @@ aux_missing_data <- function(action  = c("update", "load"),
     # Find countries with no GDP or PCE ------------------
     ct_sv <- gr[country_code %in% ctr_with_survey] # countries with survey
 
-    # Join grid of countries with at least one survey in to the NAC data. Those
-    # in the grid that are not in the NAC should be considered as missind data
-    # as well Those that are in NAC but are not ingrid are those without survey,
-    # which we took care above. A row without a value is not data: the GDP table
-    # keeps such rows, for example where a forecast is missing.
-
-    ct_nonac <- joyn::joyn(ct_sv,
-                            nac[!is.na(gdp) | !is.na(pce)],
-                            by = c("country_code", "year"),
-                            match_type = "1:m",
-                            verbose = FALSE)
-
-
-    ct_nonac <-
-      ct_nonac[.joyn == "x"
-               ][,
-                 c("country_code", "year")
-                 ]
+    # Years of the countries with surveys that have no national accounts. The
+    # countries without surveys were taken care of above.
+    ct_nonac <- ct_sv[!nac, on = c("country_code", "year")]
 
 
     # Get Countries with missing data ---------
