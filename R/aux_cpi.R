@@ -62,7 +62,7 @@ aux_cpi <- function(action = c("update", "load"),
   else {
 
     # By def load most recent version
-    dt <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    dt <- load_table(measure = measure, verbose = verbose)
 
     return(dt)
   }
@@ -132,7 +132,7 @@ aux_cpi_clean <- function(x,
   x <- unique(x) # remove duplicates
 
   # Remove any non-WDI countries
-  cl <- pipload::load_aux_data(measure = "country_list", verbose = FALSE)
+  cl <- load_table(measure = "country_list", verbose = FALSE)
 
   x <- x[country_code %in% cl$country_code]
 
@@ -160,7 +160,7 @@ aux_cpi_update <- function(owner   = getOption("pipfun.ghowner"),
   #   ____________________________________________________________________________
   #   load raw data                                                           ####
 
-  cpi <- pipfun::load_from_gh(
+  cpi <- load_source(
     measure = measure,
     filename = measure,
     owner   = owner,
@@ -179,7 +179,7 @@ aux_cpi_update <- function(owner   = getOption("pipfun.ghowner"),
 
   # Clean data - to modify load aux first
 
-  cpi <- aux_cpi_clean(cpi)
+  cpi <- aux_cpi_clean(cpi, cpivar = aux_value(getOption("pipaux.cpivar")))
 
   # change cpi_year and cpi_data_level to year and reporting_level
   cpi <- cpi |> setnames(c("cpi_year", "cpi_data_level"),

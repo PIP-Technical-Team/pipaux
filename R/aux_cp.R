@@ -31,7 +31,7 @@ aux_cp <- function(action  = c("update", "load"),
                 ...)
   } else {
 
-    dl <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    dl <- load_table(measure = measure, verbose = verbose)
 
     return(dl)
   }
@@ -385,7 +385,7 @@ aux_cp_update <- function(owner   = getOption("pipfun.ghowner"),
 
   raw_files <- purrr::map(.x = file_names,
                           .f = ~{
-                            pipfun::load_from_gh(
+                            load_source(
                               measure = "cp",
                               owner  = owner,
                               branch = branch,
@@ -405,7 +405,7 @@ aux_cp_update <- function(owner   = getOption("pipfun.ghowner"),
 
   raw_fl <- purrr::map(.x = fl_files,
                        .f = ~{
-                         x <- pipfun::load_from_gh(
+                         x <- load_source(
                            measure = "cp",
                            owner  = owner,
                            branch = branch,

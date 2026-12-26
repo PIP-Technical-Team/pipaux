@@ -1,87 +1,3 @@
-# aux_missing_data(action = "update") with made-up inputs ------------------
-#
-# Every input is a small table for the years 2000 to 2003:
-#
-# AAA  survey; GDP has a row but no value in 2002-2003, no PCE  -> 2002-2003
-# BBB  survey; GDP has no value in 2003, PCE has one            -> never
-# CCC  survey; 2003 has an urban value only                     -> never
-# DDD  survey; no row at all in 2000                            -> 2000
-# EEE  no survey; high income, known only in 2001-2002          -> all years
-# FFF  no survey; high income until 2001, then upper middle     -> all years
-# GGG  no survey and no income group                            -> all years
-
-missing_data_inputs <- function() {
-  # Doubles, as in the saved tables
-  years <- as.numeric(2000:2003)
-
-  nac_rows <- function(country, year, value, level = "national") {
-    data.table::data.table(
-      country_code    = country,
-      year            = year,
-      reporting_level = level,
-      value           = value
-    )
-  }
-
-  gdp <- rbind(
-    nac_rows("AAA", years, c(10, 11, NA, NA)),
-    nac_rows("BBB", years, c(10, 11, 12, NA)),
-    nac_rows("CCC", years, c(10, 11, 12, NA)),
-    nac_rows("CCC", years, c(10, 11, 12, 13), level = "urban"),
-    nac_rows("DDD", 2001:2003, c(11, 12, 13)),
-    nac_rows("EEE", years, c(10, 11, 12, 13))
-  )
-  data.table::setnames(gdp, "value", "gdp")
-
-  pce <- nac_rows("BBB", years, c(5, 6, 7, 8))
-  data.table::setnames(pce, "value", "pce")
-
-  countries <- c("AAA", "BBB", "CCC", "DDD", "EEE", "FFF", "GGG")
-
-  country_list <- data.table::data.table(
-    country_code = countries,
-    region_code  = "REG"
-  )
-
-  pfw <- data.table::data.table(
-    country_code = c("AAA", "BBB", "CCC", "DDD"),
-    year         = 2001,
-    welfare_type = "consumption",
-    inpovcal     = 1,
-    gdp_domain   = 1,
-    pce_domain   = 1
-  )
-
-  pop <- data.table::CJ(
-    country_code    = countries,
-    year            = years,
-    reporting_level = c("national", "urban")
-  )
-  pop[, pop := fifelse(reporting_level == "national", 100, 40)]
-
-  income_groups <- data.table::data.table(
-    country_code = c(
-      rep("AAA", 4), rep("DDD", 4), rep("EEE", 2), rep("FFF", 4)
-    ),
-    year = c(years, years, 2001:2002, years),
-    income_group_code = c(
-      "LIC", "LIC", "LIC", "LIC",
-      "HIC", "HIC", "HIC", "HIC",
-      "HIC", "HIC",
-      "HIC", "HIC", "UMIC", "UMIC"
-    )
-  )
-
-  list(
-    gdp           = gdp,
-    pce           = pce,
-    pfw           = pfw,
-    pop           = pop,
-    country_list  = country_list,
-    income_groups = income_groups
-  )
-}
-
 # Runs the update on the made-up inputs and returns what would be saved
 run_missing_data <- function(inputs = missing_data_inputs()) {
   saved <- NULL
@@ -94,7 +10,7 @@ run_missing_data <- function(inputs = missing_data_inputs()) {
       saved <<- list(...)
       TRUE
     },
-    gls = list(PIP_REF_YEARS = 2000:2003),
+    aux_ref_years = function() 2000:2003,
     .package = "pipaux"
   )
   testthat::local_mocked_bindings(

@@ -45,19 +45,19 @@ aux_missing_data <- function(action  = c("update", "load"),
 
     # Load data ------
 
-    gdp <- pipload::load_aux_data(measure = "gdp", verbose = verbose)
+    gdp <- load_table(measure = "gdp", verbose = verbose)
 
-    pce <- pipload::load_aux_data(measure = "pce", verbose = verbose)
+    pce <- load_table(measure = "pce", verbose = verbose)
 
-    pfw <- pipload::load_aux_data(measure = "pfw", verbose = verbose)
+    pfw <- load_table(measure = "pfw", verbose = verbose)
 
-    pop <- pipload::load_aux_data(measure = "pop", verbose = verbose)
+    pop <- load_table(measure = "pop", verbose = verbose)
 
-    cl <- pipload::load_aux_data(measure = "country_list", verbose = verbose)
+    cl <- load_table(measure = "country_list", verbose = verbose)
 
-    ig <- pipload::load_aux_data(measure = "income_groups", verbose = verbose)
+    ig <- load_table(measure = "income_groups", verbose = verbose)
 
-    ref_years <- gls$PIP_REF_YEARS
+    ref_years <- aux_value(aux_ref_years())
 
     # Country-years with national accounts (NAC) ------
 
@@ -213,7 +213,7 @@ aux_missing_data <- function(action  = c("update", "load"),
 
   } else {
 
-    df <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    df <- load_table(measure = measure, verbose = verbose)
 
     return(df)  
   }

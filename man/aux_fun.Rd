@@ -2,7 +2,7 @@
 % Please edit documentation in R/update_aux_data.R
 \name{aux_fun}
 \alias{aux_fun}
-\title{Update auxiliary data for a measure and its dependencies}
+\title{Update one auxiliary table and its inputs}
 \usage{
 aux_fun(
   measure,
@@ -18,48 +18,39 @@ aux_fun(
 )
 }
 \arguments{
-\item{measure}{Character. Name of the auxiliary data measure to update
-(e.g., \code{"cpi"}, \code{"ppp"}).}
+\item{measure}{Name of the table to update.}
 
-\item{repo}{Character or \code{NULL}. GitHub repository name. Defaults to
-\code{"aux_<measure>"} if \code{NULL}.}
+\item{repo}{Override the repository for the named tables' own files.
+Shared sources keep their declared repositories.}
 
-\item{owner}{Character. GitHub repository owner. Defaults to
-\code{getOption("pipfun.ghowner")}.}
+\item{owner}{GitHub owner for sources without a fixed owner.}
 
-\item{processed}{Environment. Tracks already-processed measures to avoid
-cyclic dependency updates. Defaults to a fresh empty environment.}
+\item{processed}{Obsolete. stamp now keeps track of the work.}
 
-\item{tag}{Character or \code{NULL}. Release tag passed to the generator
-function. Defaults to the release branch name if \code{NULL}.}
+\item{tag}{Read this branch or tag instead of the release branch.
+Only release branches are brought up to date from DEV.}
 
-\item{log}{Logical. If \code{TRUE}, audit log events are recorded.
-Default is \code{TRUE}.}
+\item{log}{Record the outcome of each table.}
 
-\item{log_overwrite}{Logical. If \code{TRUE}, overwrites an existing log with
-the same name. Default is \code{TRUE}.}
+\item{log_overwrite}{Replace the log. Set to \code{FALSE} to append.}
 
-\item{verbose}{Logical. If \code{TRUE}, prints progress messages. Default is
-\code{FALSE}.}
+\item{verbose}{Show progress.}
 
-\item{halt_on_dep_fail}{Logical. If \code{TRUE}, stops execution when a
-dependency update fails. Default is \code{FALSE}.}
+\item{halt_on_dep_fail}{Raise an error after the run if any table failed
+or is waiting.}
 
-\item{log_name}{Character or \code{NULL}. Leave it NULL.}
+\item{log_name}{Log name. Defaults to \code{"pipaux_update_log"}.}
 }
 \value{
-Invisibly returns \code{NULL}.
+Invisibly, a data.table with \code{measure}, \code{status} (built, unchanged,
+skipped, failed or blocked), \code{reason}, \code{msg} and \code{version_id}. Includes
+inputs. Naming \code{ppp} also updates \code{ppp_vintage}.
 }
 \description{
-Main entry point for updating a single auxiliary data measure. Resolves
-the release branch from the working environment, processes upstream
-dependencies via \code{\link[=process_dependencies]{process_dependencies()}}, checks whether updates are
-needed via \code{\link[=get_fs_status]{get_fs_status()}}, and calls \code{\link[=execute_update]{execute_update()}} if required.
-Top-level calls initialise and finalise the audit log automatically.
+Calls \code{\link[=update_aux_measures]{update_aux_measures()}}. Naming PPP includes its list of vintages.
 }
 \examples{
 \dontrun{
-aux_fun(measure = "cpi")
-aux_fun(measure = "ppp", verbose = TRUE)
+aux_fun("pfw")
 }
 }

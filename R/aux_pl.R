@@ -31,7 +31,7 @@ aux_pl <- function(action = c("update", "load"),
   if (action == "update") {
     # Read yaml file
 
-    dl <- pipfun::load_from_gh(
+    dl <- load_source(
       measure = measure,
       owner  = owner,
       branch = branch,
@@ -69,7 +69,7 @@ aux_pl <- function(action = c("update", "load"),
 
   } else {
 
-    df <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    df <- load_table(measure = measure, verbose = verbose)
 
     return(df)
   }

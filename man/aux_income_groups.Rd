@@ -24,6 +24,6 @@ memory.}
 \item{detail}{has an option TRUE/FALSE, default value is FALSE}
 }
 \description{
-Update or load a dataset with historical income groups. The raw files are not
-available in the PIP-Technical-Team group but in the Povcalnet-team group.
+Update or load historical income groups from the shared CLASS file.
+A copy goes to GitHub after the table is saved.
 }

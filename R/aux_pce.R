@@ -35,7 +35,7 @@ aux_pce <- function(action  = c("update", "load"),
 
   } else {
 
-    dt <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    dt <- load_table(measure = measure, verbose = verbose)
 
     return(dt)
   }
@@ -59,13 +59,13 @@ aux_pce_update <- function(owner   = getOption("pipfun.ghowner"),
   #   Load data                                             ####
   #
 
-  wpce   <- pipload::load_aux_data(measure = "wdi")
+  wpce   <- load_table(measure = "wdi")
 
   setnames(wpce, "NE.CON.PRVT.PC.KD", "wdi_pce")
 
   #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   ## Special national accounts --------
-  sna <- pipfun::load_from_gh(
+  sna <- load_source(
     measure = "sna",
     owner  = owner,
     branch = branch,
@@ -75,7 +75,7 @@ aux_pce_update <- function(owner   = getOption("pipfun.ghowner"),
   # validate sna data
   sna_validate_raw(sna = sna, detail = detail)
 
-  sna_fy <- pipfun::load_from_gh(
+  sna_fy <- load_source(
     measure = "sna",
     owner  = owner,
     branch = branch,
@@ -253,7 +253,7 @@ aux_pce_update <- function(owner   = getOption("pipfun.ghowner"),
 
 
   # Remove any non-WDI countries
-  cl <- pipload::load_aux_data(measure = "country_list", verbose = verbose)
+  cl <- load_table(measure = "country_list", verbose = verbose)
 
   pce <- pce[country_code %in% cl$country_code]
 

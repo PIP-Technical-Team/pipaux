@@ -27,7 +27,7 @@ aux_maddison <- function(action  = c("update", "load"),
   }
 
   if (action == "update") {
-    mpd <-  pipfun::load_from_gh(
+    mpd <-  load_source(
       measure = measure,
       owner   = owner,
       branch  = branch,
@@ -62,7 +62,7 @@ aux_maddison <- function(action  = c("update", "load"),
 
   } else {
 
-    df <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    df <- load_table(measure = measure, verbose = verbose)
 
     return(df)
   }

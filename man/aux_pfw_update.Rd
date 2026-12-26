@@ -9,6 +9,7 @@ aux_pfw_update(
   branch = NULL,
   tag = NULL,
   detail = getOption("pipaux.detail.raw"),
+  verbose = FALSE,
   ...
 )
 }
@@ -22,6 +23,8 @@ will be used to update either the development server or production.}
 \item{tag}{character: specific release to be used in the update.}
 
 \item{detail}{has an option TRUE/FALSE, default value is FALSE}
+
+\item{verbose}{logical: If TRUE, print verbose output. Default is FALSE.}
 
 \item{...}{parameters to be passed to the loading functions depending of the
 extension used}

@@ -38,7 +38,7 @@ aux_weo <- function(action  = c("update", "load"),
     # ---- Load data from disk ----
 
     # Read data
-    dt <- pipfun::load_from_gh(
+    dt <- load_source(
       measure = measure,
       owner  = owner,
       branch = branch,
@@ -84,7 +84,7 @@ aux_weo <- function(action  = c("update", "load"),
 
   } else {
 
-    dt <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    dt <- load_table(measure = measure, verbose = verbose)
 
     return(dt)
   }
@@ -166,7 +166,7 @@ aux_weo_clean <- function(dt,
   dt <- na.omit(dt, cols = "weo_gdp")
 
   # Remove current year and future years
-  current_year <- format(Sys.Date(), "%Y")
+  current_year <- aux_value(.this_year())
   dt <- dt[year < current_year]
 
   # Reshape to wide for GDP columns
@@ -178,7 +178,7 @@ aux_weo_clean <- function(dt,
   # ---- Merge with population ----
 
 
-  pop <- pipload::load_aux_data(measure = "pop")
+  pop <- load_table(measure = "pop")
 
   setDT(pop)
   pop <- pop[reporting_level == "national", ] #pop_data_level = reporting_level

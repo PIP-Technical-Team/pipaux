@@ -1,6 +1,7 @@
 #' PIP PPP
 #'
-#' Load or update PPP data.
+#' Load or update PPP data. A direct update saves the list of vintages
+#' in the same folder as the PPP table, including when an alias is given.
 #'
 #' @param detail has an option TRUE/FALSE, default value is FALSE
 #' @param ppp_defaults logical: whether to set default PPP
@@ -66,7 +67,7 @@ aux_ppp <- function(action = c("update", "load"),
                    ...)
   }
   else {
-    pipload::load_aux_data(measure = measure, verbose = verbose)
+    load_table(measure = measure, verbose = verbose)
   }
 
 
@@ -191,7 +192,7 @@ aux_ppp_update <- function(owner   = getOption("pipfun.ghowner"),
   #   ____________________________________________________________________________
   #   Load raw data                                                           ####
 
-  ppp <- pipfun::load_from_gh(
+  ppp <- load_source(
     measure = measure,
     owner  = owner,
     branch = branch,
@@ -208,12 +209,12 @@ aux_ppp_update <- function(owner   = getOption("pipfun.ghowner"),
   #   cleaning                                                                ####
 
   # Clean data
-  ppp <- aux_ppp_clean(ppp)
+  ppp <- aux_ppp_clean(ppp, default_year = aux_value(getOption("pipaux.pppyear")))
 
 
 
   # Remove any non-WDI countries
-  cl <- pipload::load_aux_data(measure = "country_list", verbose = FALSE)
+  cl <- load_table(measure = "country_list", verbose = FALSE)
 
   ppp <- ppp[country_code %in% cl$country_code]
 
@@ -281,38 +282,40 @@ aux_ppp_update <- function(owner   = getOption("pipfun.ghowner"),
   )
 
 
-  # #   ____________________________________________________________________________
-  # #   PPP vintages data                                                     ####
+  # When called by hand, both tables belong in the same store.
+  if (is.null(.pipaux$collect)) {
+    save_ppp_vintages(ppp, verbose, list(...)$alias)
+  }
+  return(invisible(saved))
+}
 
+#' PPP vintages: the versions of the PPPs in the PPP table
+#'
+#' @inheritParams aux_countries
+#' @keywords internal
+aux_ppp_vintage <- function(action = c("update", "load"), verbose = FALSE) {
+  measure <- "ppp_vintage"
+  action  <- match.arg(action)
+  if (action == "load") return(load_table(measure = measure, verbose = verbose))
+
+  ppp <- load_table(measure = "ppp", ppp_defaults = FALSE)
+
+  save_ppp_vintages(ppp, verbose)
+}
+
+save_ppp_vintages <- function(ppp, verbose, alias = NULL) {
   vars        <- c("ppp_year", "release_version", "adaptation_version")
   ppp_vintage <- unique(ppp[, ..vars], by = vars)
+  setnames(ppp_vintage, vars[2:3], c("ppp_rv", "ppp_av"))
 
-  data.table::setnames(x = ppp_vintage,
-                       old = c("release_version", "adaptation_version"),
-                       new = c("ppp_rv", "ppp_av"))
+  key_cols <- c("ppp_year", "ppp_rv", "ppp_av")
+  setattr(ppp_vintage, "aux_key", key_cols)
+  setkeyv(ppp_vintage, key_cols)
 
-
-
-  # # Save
-
-  # # Define key columns for ppp_vintage
-  key_cols_vintage <- c("ppp_year", "ppp_rv", "ppp_av")
-  setattr(ppp_vintage, "aux_key", key_cols_vintage)
-  setkeyv(ppp_vintage, key_cols_vintage)
-
-  dots <- list(...)
-  vintage_args <- list(
-    x       = ppp_vintage,
-    id      = "ppp_vintage",
-    pk      = key_cols_vintage,
-    verbose = verbose
-  )
-  if (!is.null(dots$alias)) {
-    vintage_args$alias <- dots$alias
-  }
-  do.call(pip_aux_save, vintage_args)
-
-  return(invisible(saved))
+  pip_aux_save(x = ppp_vintage, id = "ppp_vintage", pk = key_cols,
+               alias = alias,
+               code = save_ppp_vintages, code_label = "save_ppp_vintages",
+               verbose = verbose)
 }
 
 #' Validate output ppp data

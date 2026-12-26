@@ -1,9 +1,9 @@
 #' pipaux: A package for processing Auxiliary data in the PIP process
 #'
-#' Description bla blab
+#' Use [aux_pending()] to preview work and [update_aux_measures()] to
+#' update auxiliary tables for the working release.
 #'
-#' @section pipaux functions:
-#' The pipaux functions ...
+#' @importFrom rlang %||%
 #'
 #' @keywords internal
 #' @docType package

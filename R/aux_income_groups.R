@@ -1,7 +1,7 @@
 #' PIP series of income group
 #'
-#' Update or load a dataset with historical income groups. The raw files are not
-#' available in the PIP-Technical-Team group but in the Povcalnet-team group.
+#' Update or load historical income groups from the shared CLASS file.
+#' A copy goes to GitHub after the table is saved.
 #'
 #' @param detail has an option TRUE/FALSE, default value is FALSE
 #' @inheritParams aux_cpi
@@ -28,7 +28,7 @@ aux_income_groups <- function(action       = c("update", "load"),
   if (action == "update") {
 
     ## Special national accounts --------
-    ig <- pipfun::load_from_gh(
+    ig <- load_source(
       measure  = measure,
       owner    = "GPID-WB",
       repo     = "Class",
@@ -96,7 +96,7 @@ aux_income_groups <- function(action       = c("update", "load"),
 
   } else  {
 
-    pipload::load_aux_data(measure = measure, verbose = verbose)
+    load_table(measure = measure, verbose = verbose)
 
   }
 }

@@ -1,6 +1,7 @@
 #' PIP PFW
 #'
-#' Load or update PIP Price Framework data.
+#' Load or update PIP Price Framework data. The update names any countries
+#' missing from the country list and stops so their surveys are not lost.
 #'
 #' @param detail has an option TRUE/FALSE, default value is FALSE
 #' @param action character: Either "load" or "update". Default is "update". If
@@ -41,7 +42,7 @@ aux_pfw <- function(action  = c("update", "load"),
 
   } else {
 
-    dt <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    dt <- load_table(measure = measure, verbose = verbose)
 
     return(dt)
   }
@@ -148,11 +149,12 @@ aux_pfw_clean <- function(y) {
   }
 
 
-  # Load countries and filter
-
-  cl <- pipload::load_aux_data(measure = "country_list", verbose = FALSE)
-
-  x <- x[country_code %in% cl$country_code]
+  # A missing country is an error in the list. Keep PFW authoritative.
+  cl <- load_table(measure = "country_list", verbose = FALSE)
+  absent <- setdiff(x$country_code, cl$country_code)
+  if (length(absent)) {
+    cli::cli_abort("Countries in PFW missing from country_list: {.val {absent}}.")
+  }
 
   # PFW is the source of truth: `region_code` stays as the PFW file has it.
   # It is not replaced with the country list's value. If the two disagree,
@@ -178,7 +180,7 @@ aux_pfw_update <- function(owner   = getOption("pipfun.ghowner"),
   tag <- branch
 
   # Read data
-  pfw <- pipfun::load_from_gh(measure = measure,
+  pfw <- load_source(measure = measure,
                               owner = owner,
                               branch = branch,
                               ext = "dta")
@@ -236,7 +238,7 @@ aux_pfw_update <- function(owner   = getOption("pipfun.ghowner"),
 #'
 aux_pfw_key <- function(maindir = getOption("pipaux.working_dir")){
 
-  pfw_temp <- pipload::load_aux_data(measure = "pfw")
+  pfw_temp <- load_table(measure = "pfw")
 
   pfw_key_options <- pfw_temp[, .(country_code,
                                   survey_year,
@@ -244,7 +246,7 @@ aux_pfw_key <- function(maindir = getOption("pipaux.working_dir")){
                                   cpi_domain_var)]
 
 
-  cpi_temp <- pipload::load_aux_data(measure = "cpi", verbose = FALSE)
+  cpi_temp <- load_table(measure = "cpi", verbose = FALSE)
 
   cpi_temp <- cpi_temp[, cpi_domain_var :=
                          fifelse(reporting_level == "urban" &

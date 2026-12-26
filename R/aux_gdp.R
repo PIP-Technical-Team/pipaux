@@ -1,6 +1,7 @@
 #' PIP GDP
 #'
-#' Update or load GDP data.
+#' Update or load GDP data. The calculated table is saved before a copy is
+#' sent to GitHub. The copy is never used as an input.
 #'
 #' @param detail has an option TRUE/FALSE, default value is FALSE
 #' @inheritParams aux_pfw
@@ -30,43 +31,35 @@ aux_gdp <- function(action          = c("update", "load"),
 
   if (action == "update") {
 
-    # Get raw data from various sources, format it, and push it to github
-    aux_gdp_update(owner   = owner,
-                   branch  = branch,
-                   tag     = tag,
-                   detail  = detail)
-
-    # load raw data from gh together with its metadata
-
-    gdp <- pipfun::load_from_gh(
-      measure = "gdp",
-      owner  = owner,
-      branch = branch,
-      ext = "csv"
-    )
-
-    # Collect gh attribute from loaded gdp
-    gh <- attributes(gdp)$gh
-
-    if (branch == "main") {
-      branch <- ""
-    }
+    gdp <- aux_gdp_update(owner   = owner,
+                          branch  = branch,
+                          tag     = tag,
+                          detail  = detail)
 
     key_cols <- c("country_code", "reporting_level", "year")
 
-    # setattr(gdp, "aux_key", key_cols)
     saved <- pip_aux_save(
       x        = gdp,
       id       = measure,
       pk       = key_cols,
-      metadata = list(gh = gh),
       code     = aux_gdp_update,
       code_label = "aux_gdp_update"
     )
 
+    # A copy for the public, never read back
+    save_aux_to_gh(df       = gdp,
+                   owner    = owner,
+                   measure  = measure,
+                   repo     = paste0("aux_", measure),
+                   tag      = tag,
+                   branch   = branch,
+                   filename = measure)
+
+    return(invisible(saved))
+
   } else {
 
-    dt <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    dt <- load_table(measure = measure, verbose = verbose)
 
     return(dt)
   }
@@ -90,18 +83,18 @@ aux_gdp_update <- function(owner   = getOption("pipfun.ghowner"),
   #   ____________________________________________________________________________
   #   Load Data                                                               ####
 
-  madd   <- pipload::load_aux_data(measure = "maddison")
+  madd   <- load_table(measure = "maddison")
 
-  weo    <-  pipload::load_aux_data(measure = "weo")
+  weo    <-  load_table(measure = "weo")
 
 
-  wgdp   <- pipload::load_aux_data(measure = "wdi")
+  wgdp   <- load_table(measure = "wdi")
 
   setnames(wgdp, "NY.GDP.PCAP.KD", "wdi_gdp")
 
   #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   ## Special national accounts --------
-  sna <- pipfun::load_from_gh(
+  sna <- load_source(
     measure = "sna",
     owner  = owner,
     branch = branch,
@@ -110,7 +103,7 @@ aux_gdp_update <- function(owner   = getOption("pipfun.ghowner"),
   # validate sna data
   sna_validate_raw(sna, detail = detail)
 
-  sna_fy <- pipfun::load_from_gh(
+  sna_fy <- load_source(
     measure = "sna",
     owner  = owner,
     branch = branch,
@@ -119,7 +112,7 @@ aux_gdp_update <- function(owner   = getOption("pipfun.ghowner"),
   )
 
   # load nowcast growth rates
-  nan <- pipfun::load_from_gh(
+  nan <- load_source(
     measure = "nan",
     owner  = "PIP-Technical-Team",
     branch = branch,
@@ -127,7 +120,7 @@ aux_gdp_update <- function(owner   = getOption("pipfun.ghowner"),
   )
 
 
-  cl <- pipload::load_aux_data(measure = "country_list")
+  cl <- load_table(measure = "country_list")
 
 
   #   ____________________________________________________________________________
@@ -360,20 +353,7 @@ aux_gdp_update <- function(owner   = getOption("pipfun.ghowner"),
   # validate gdp output data
   gdp_validate_output(gdp = gdp, detail = detail)
 
-  if (branch == "main") {
-    branch <- ""
-  }
-
-
-  save_aux_to_gh(df        = gdp,
-                 owner     = owner,
-                 measure   = measure,
-                 repo      = paste0("aux_", measure),
-                 tag       = tag,
-                 branch    = branch,
-                 filename  = measure)
-  # All aux files that depend on gdp will be loaded from Github
-  return(invisible(TRUE))
+  return(gdp)
 
 }
 

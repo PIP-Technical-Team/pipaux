@@ -31,7 +31,7 @@ aux_regions <- function(action  = c("update", "load"),
     ##  ............................................................................
     ##  Load country_list table                                                 ####
 
-    cl <- pipload::load_aux_data(measure = "country_list", verbose = verbose)
+    cl <- load_table(measure = "country_list", verbose = verbose)
 
     setnames(cl, "country_code", "id") # to make it work w/o problems
 
@@ -106,7 +106,7 @@ aux_regions <- function(action  = c("update", "load"),
 
   } else {
 
-    df <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    df <- load_table(measure = measure, verbose = verbose)
 
     return(df)
   }

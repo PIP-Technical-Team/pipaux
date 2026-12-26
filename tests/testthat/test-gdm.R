@@ -1,25 +1,3 @@
-# helper: valid raw gdm data ----------------------------------------------
-
-make_gdm_raw <- function(...) {
-  dt <- data.table::data.table(
-    Region               = c("EAP", "ECA"),
-    countryName          = c("Country A", "Country B"),
-    CountryCode          = c("AAA", "BBB"),
-    Coverage             = c("National", "Urban"),
-    SurveyTime           = c(2010.5, 2011.5),
-    CPI_Time             = c(2010.5, 2011.5),
-    DataType             = c("x", "Y"),
-    SurveyMean_LCU       = c(1000.0, 2000.0),
-    currency             = c(1.0, 2.0),
-    source               = c("source1", "source2"),
-    SurveyID             = c("AAA_2010", "BBB_2011"),
-    SurveyMean_PPP       = c(500.0, 1000.0),
-    DistributionFileName = c("AAA_2010.T01", "BBB_2011.T02"),
-    Comment              = c(FALSE, FALSE)
-  )
-  modifyList(dt, list(...))
-}
-
 # helper: valid output gdm data -------------------------------------------
 
 make_gdm_output <- function(...) {

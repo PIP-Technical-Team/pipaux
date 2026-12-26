@@ -35,12 +35,12 @@ aux_censoring  <- function(action  = c("update", "load"),
 
   if (action == "update") {
 
-    countries <- pipfun::load_from_gh(measure = measure,
+    countries <- load_source(measure = measure,
                                       owner   = owner,
                                       branch  = branch,
                                       filename   = "countries.csv")
 
-    regions   <- pipfun::load_from_gh(measure = measure,
+    regions   <- load_source(measure = measure,
                                       owner   = owner,
                                       branch  = branch,
                                       filename   = "regions.csv")
@@ -77,7 +77,7 @@ aux_censoring  <- function(action  = c("update", "load"),
 
   } else {
 
-    dt <- pipload::load_aux_data(measure = measure,
+    dt <- load_table(measure = measure,
                                  verbose = verbose)
 
     return(dt)

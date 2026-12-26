@@ -4,18 +4,18 @@
 \alias{init_aux_log}
 \title{Initialize auxiliary data update log}
 \usage{
-init_aux_log(overwrite = TRUE)
+init_aux_log(overwrite = TRUE, log_name = NULL)
 }
 \arguments{
 \item{overwrite}{logical: If \code{TRUE} (default), overwrites existing log file.
 If \code{FALSE}, appends to existing log.}
+
+\item{log_name}{Optional name for the log.}
 }
 \value{
 character: Name of the initialized log
 }
 \description{
-Creates a new log for tracking auxiliary data updates within a cascade.
-If a log already exists in the current cascade, reuses the existing log
-instead of creating a new one.
+Starts a new log or appends to an existing one.
 }
 \keyword{internal}

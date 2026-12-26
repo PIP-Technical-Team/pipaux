@@ -8,6 +8,9 @@
 
 # Declare all global variables used in data.table/dplyr NSE contexts
 utils::globalVariables(c(
+  # Auxiliary update requests
+  "measure", "reason", "msg", "owner", "repo", "branch", "read_key", "sha",
+
   # Common variables
   "year_data", "fcv", ".data", ".joyn", "change_type", "df",
   

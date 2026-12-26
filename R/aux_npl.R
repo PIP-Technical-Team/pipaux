@@ -32,7 +32,7 @@ aux_npl <- function(action  = c("update", "load"),
     #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ## update --------
 
-    npl <- pipfun::load_from_gh(measure = measure,
+    npl <- load_source(measure = measure,
                                 owner  = owner,
                                 branch = branch,
                                 tag    = tag,
@@ -85,7 +85,7 @@ aux_npl <- function(action  = c("update", "load"),
     #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ## load --------
 
-    pipload::load_aux_data(measure = measure, verbose = verbose)
+    load_table(measure = measure, verbose = verbose)
 
 
   }

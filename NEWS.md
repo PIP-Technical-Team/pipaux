@@ -1,3 +1,16 @@
+# pipaux (development version)
+
+- stamp now chooses and saves auxiliary tables using their input files,
+  other tables, calculation code and changing values. The first update of
+  an older release saves new versions once.
+- `aux_pending()` lists work without making changes. Updates report one row
+  per table. After a failed data check, correct the issue and name the
+  table in `reviewed`.
+- GDP is saved before its GitHub copy. Updating PPP also updates vintages.
+  A country missing from the country list now stops PFW and is named.
+- Fiscal months are read in English. Each run uses one release, one calendar
+  year and one set of grouped survey inventory rows.
+
 # pipaux 0.3.0
 
 - `aux_missing_data()` counts a year as missing when GDP and PCE have a row but

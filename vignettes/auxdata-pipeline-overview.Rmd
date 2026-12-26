@@ -39,28 +39,17 @@ updates safely and inspect changes over time.
 | Function                 | Purpose                                                                                        |
 |--------------------------|------------------------------------------------------------------------------------------------|
 | `update_aux_measures()`  | Updates all or selected auxiliary data measures in dependency order. Handles GitHub/Y-drive updates, logging, and dependency resolution. |
-| `aux_fun()`              | Called internally by `update_aux_measures()`. Executes updates for a single measure and manages its dependencies. |
+| `aux_fun()`              | Calls `update_aux_measures()` for one measure. |
+| `aux_pending()` | Lists requested tables that need work or are waiting. |
 | `compare_aux_releases()` | Compares aux data files across two releases to detect added/removed rows or changed values.    |
 | `compare_aux_vintages()` | Compares aux data files within the same release across vintage versions.                       |
 | `simulate_changes()`     | Testing only. Simulates row drops and value modifications in an aux data file.                 |
 
-> `check_status()` and `get_fs_status()` are internal functions used by
-> `aux_fun()` to determine whether GitHub or Y-drive updates are needed.
-> They are not intended for direct use in routine workflows.
+# Key outputs
 
----
-
-# Key Outputs
-
-- Updated GitHub release branches (`release_branch = <release>_<identity>`)
-  for each measure.
-- Synchronized auxiliary data files saved to the Y-drive
-  (`getOption("pipaux.working_dir")`).
-- Logs capturing:
-    - Measure name
-    - Step type (`START`, `UPDATE_GH`, `UPDATE_Y`, `END`, `ERROR_*`)
-    - Timing and status
-    - Optional error messages
+- Each update returns a row per table, including its inputs.
+- stamp saves tables with the versions used to make them.
+- The log records the status and reason for each table.
 
 ---
 
@@ -102,41 +91,23 @@ update_aux_measures(
 )
 ```
 
-## Notes on Updates
+## Notes on updates
 
-- **Dependency handling:** Measures are updated in the correct order based
-  on the shared dependency manifest. You do not need to manage ordering
-  manually.
-- **GitHub/Y-drive updates:** The `update_gh` and `update_y` flags are
-  determined automatically by `get_fs_status()` — no need to set them
-  directly. A GitHub update always implies a Y-drive update.
-- **`measures = NULL`:** Passing `NULL` (the default) updates all available
-  measures in dependency order.
+`aux_pending()` previews work without changing branches, tables or logs.
+The update checks the release branches of source files and brings them
+up to date before asking stamp which tables need work. A change to an
+unrelated file does not trigger a calculation.
 
-## Inspecting the Log
+A failed table blocks its dependants. Other tables can still run. With
+`halt_on_dep_fail = TRUE` the update raises an error at the end if a table
+failed or is waiting.
+
+## Inspecting the log
 
 ```{r}
-# Option 1: retrieve the last log from the in-memory logging environment
-last_log <- aux_log_last()
-
-# Option 2: get a concise measure/status summary table from the last log
-aux_log_summary()
-
-# Option 3: filter for update events only (using pipfun directly)
-pipfun::log_get("pipaux_update_log")[event == "update"]
-
-# Option 4: load a previously saved log from disk (requires log_save = TRUE)
-pipfun::log_load(
-  id    = "pipaux_update_log",
-  alias = get_from_auxenv("aux_meta_alias")
-)
+log <- pipfun::log_get("pipaux_update_log")
+log[event == "error"]
 ```
-
-> `aux_log_last()` is an internal helper that returns the most recent log
-> object from the `.piplogenv` environment. `aux_log_last_name()` returns
-> its name as a character string. `aux_log_summary()` wraps both to return
-> a compact `data.table` with one row per measure and a `status` column
-> (`"success"` or `"error"`), useful for a quick post-run sanity check.
 
 ---
 
@@ -269,7 +240,7 @@ version IDs and paths set to `NA_character_`.
   order, status checks, and logging automatically.
 - Use `log_save = TRUE` when running updates for a formal release so that
   the log is persisted to disk and retrievable later.
-- Use log inspection (`aux_log_last()`, `pipfun::log_get()`) to verify
+- Use log inspection (`pipfun::log_get()`) to verify
   that all measures updated successfully before proceeding.
 - Skip `simulate_changes()` for actual production releases.
 - Run `compare_aux_releases()` and `compare_aux_vintages()` after updates

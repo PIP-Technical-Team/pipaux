@@ -9,7 +9,8 @@ aux_ppp_update(
   branch = NULL,
   tag = NULL,
   verbose = FALSE,
-  detail = getOption("pipaux.detail.raw")
+  detail = getOption("pipaux.detail.raw"),
+  ...
 )
 }
 \arguments{
@@ -20,6 +21,9 @@ aux_ppp_update(
 will be used to update either the development server or production.}
 
 \item{tag}{character: specific release to be used in the update.}
+
+\item{...}{parameters to be passed to the loading functions depending of the
+extension used}
 }
 \description{
 Update PPP

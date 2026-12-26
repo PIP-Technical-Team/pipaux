@@ -35,7 +35,7 @@ aux_metadata <- function(action  = c("update", "load"),
 
   } else {
 
-    pipload::load_aux_data(measure = measure, verbose = verbose)
+    load_table(measure = measure, verbose = verbose)
 
   }
 }
@@ -59,7 +59,7 @@ aux_metadata_update <- function(owner   = getOption("pipfun.ghowner"),
   #   ____________________________________________________________________________
   #   Computations                                                            ####
 
-  df <- pipfun::load_from_gh(measure = measure,
+  df <- load_source(measure = measure,
                              owner = owner,
                              branch = branch,
                              tag = tag,
@@ -71,7 +71,7 @@ aux_metadata_update <- function(owner   = getOption("pipfun.ghowner"),
   metadata_validate_raw(metadata = df, detail = detail)
 
   # Load pfw
-  pfw <- pipload::load_aux_data(measure = "pfw", verbose = verbose)
+  pfw <- load_table(measure = "pfw", verbose = verbose)
 
   # Create distribution type column (data type)
 
@@ -205,7 +205,7 @@ aux_metaregion <- function(action = c("update", "load"),
   }
 
   if (action == "update") {
-    mr <- pipfun::load_from_gh(measure = measure,
+    mr <- load_source(measure = measure,
                    owner    = owner,
                    branch   = branch,
                    ext = "csv")
@@ -238,7 +238,7 @@ aux_metaregion <- function(action = c("update", "load"),
 
   } else {
 
-    df <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    df <- load_table(measure = measure, verbose = verbose)
 
     return(df)
   }

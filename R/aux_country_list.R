@@ -2,11 +2,8 @@
 #'
 #' Load or update dataset with WDI countries. See details.
 #'
-#' This function creates a combined dataset of countries in WDI and their
-#' respective regional classification by querying `wbstats::wb_countries()`, as
-#' well as reading from the PovcalNet Masterfile to fetch PCN region codes.
-#'
-#' The dependency on the PCN Masterfile should be changed in the future.
+#' The list uses the shared CLASS file. A country named in PFW must be
+#' included here.
 #'
 #' @param detail has an option TRUE/FALSE, default value is FALSE
 #' @inheritParams aux_countries
@@ -54,8 +51,6 @@ aux_country_list <- function(action       = c("update", "load"),
       id       = measure,
       pk       = key_cols,
       metadata = list(gh = gh),
-      # The function that builds the table: check_y_drive_status() makes the
-      # table again only when the function named here changes
       code     = aux_country_list_update,
       code_label = "aux_country_list_update",
       ...
@@ -65,7 +60,7 @@ aux_country_list <- function(action       = c("update", "load"),
 
   } else {
 
-    df <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    df <- load_table(measure = measure, verbose = verbose)
 
     return(df)
   }
@@ -85,7 +80,7 @@ aux_country_list_update <-
     #   Read data from CLASS.dta file                                           ####
 
 
-    dt <- pipfun::load_from_gh(
+    dt <- load_source(
       measure  = measure,
       owner    = "GPID-WB",
       repo     = "Class",

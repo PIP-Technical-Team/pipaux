@@ -8,7 +8,9 @@ aux_cpi_update(
   owner = getOption("pipfun.ghowner"),
   detail = getOption("pipaux.detail.raw"),
   branch = NULL,
-  tag = tag
+  tag = branch,
+  verbose = FALSE,
+  ...
 )
 }
 \arguments{
@@ -18,6 +20,10 @@ aux_cpi_update(
 \item{detail}{has an option TRUE/FALSE, default value is pipaux.detail.raw option}
 
 \item{tag}{character: specific release to be used in the update.}
+
+\item{verbose}{logical: If TRUE, print verbose output. Default is FALSE.}
+
+\item{...}{Additional arguments passed to \code{pip_aux_save()} when \code{action = "update"}.}
 }
 \description{
 Update CPI

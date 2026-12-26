@@ -6,13 +6,9 @@
 \alias{pipaux}
 \title{pipaux: A package for processing Auxiliary data in the PIP process}
 \description{
-Description bla blab
+Use \code{\link[=aux_pending]{aux_pending()}} to preview work and \code{\link[=update_aux_measures]{update_aux_measures()}} to
+update auxiliary tables for the working release.
 }
-\section{pipaux functions}{
-
-The pipaux functions ...
-}
-
 \seealso{
 Useful links:
 \itemize{
@@ -25,6 +21,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item R.Andres Castaneda \email{acastanedaa@worldbank.org}
   \item Rossana Tatulli \email{rtatulli@worldbank.org}
   \item Tony Fujs \email{tfujs@worldbank.org}
   \item Aleksander Eilertsen \email{aeilertsen@worldbank.org}

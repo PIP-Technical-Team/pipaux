@@ -27,7 +27,7 @@ aux_dictionary <- function(action  = c("update", "load"),
 
   if (action == "update") {
 
-    df <- pipfun::load_from_gh(measure = measure,
+    df <- load_source(measure = measure,
                               owner           = owner,
                               branch          = branch,
                               tag             = tag,
@@ -52,7 +52,7 @@ aux_dictionary <- function(action  = c("update", "load"),
     return(invisible(saved))
 
   } else {
-    pipload::load_aux_data(measure = measure, verbose = verbose)
+    load_table(measure = measure, verbose = verbose)
 
   }
 }

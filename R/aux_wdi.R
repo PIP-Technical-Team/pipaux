@@ -35,7 +35,7 @@ aux_wdi <- function(action          = c("update", "load"),
 
   } else {
 
-    dt <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    dt <- load_table(measure = measure, verbose = verbose)
 
     return(dt)
   }
@@ -68,7 +68,7 @@ aux_wdi_update <- function(owner   = getOption("pipfun.ghowner"),
   ##  ...............................................................
   ##  From file                                          ####
 
-    wdi <- pipfun::load_from_gh(measure = measure,
+    wdi <- load_source(measure = measure,
                   owner = owner,
                   branch = branch,
                   ext    = "csv")

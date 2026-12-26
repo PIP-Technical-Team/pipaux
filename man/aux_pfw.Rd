@@ -31,9 +31,10 @@ extension used}
 }
 \value{
 For \code{action = "load"}, the loaded \code{data.table}. For \code{action = "update"},
-  invisibly returns the save-result list from \code{pip_aux_save()} containing
-  \code{path}, \code{version_id}, and \code{skipped}.
+invisibly returns the save-result list from \code{pip_aux_save()} containing
+\code{path}, \code{version_id}, and \code{skipped}.
 }
 \description{
-Load or update PIP Price Framework data.
+Load or update PIP Price Framework data. The update names any countries
+missing from the country list and stops so their surveys are not lost.
 }

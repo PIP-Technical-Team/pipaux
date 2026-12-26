@@ -21,15 +21,11 @@ knitr::opts_chunk$set(
 library(pipaux)
 ```
 
-The {pipaux} package manages auxiliary data used across PIP. It includes functions like `aux_ppp()` for PPP data and `aux_gdp()` for GDP data (formerly pip_*()), which allow users to update or load specific auxiliary data. For example, calling `aux_gdp()` will update or load GDP data depending on user specification. When updating data, these release branches in GitHub of each auxiliary data repository are also updated.
-
-To ensure that the version of auxiliary data used for each release is properly tracked, 2 steps are necessary:
-
-- Each auxiliary data repository should have a dedicated **release branch**.
-- The release branch must be periodically **updated** with changes from the **DEV branch**.
-To facilitate the management of release branches and synchronization with the DEV branch, the {pipfun} package provides functions designed for this purpose.
-
-Specifically, 
+An update checks each repository that supplies files from the release
+branch. It creates missing branches and brings outdated ones up to date
+from `DEV` before checking the files. A refused update blocks the tables
+that use that source. The shared classification file stays read only.
+GitHub copies of GDP and income groups are left out of this step.
 
 ### 1. Check if release branch is there, and if not, create it 
 
@@ -94,8 +90,6 @@ In this case, given that the release branch has just been created, it is up to d
 ```
 
 
-Note that these functions are using internally by the `update_aux_measures()` function, which updates auxiliary data measures and synchronizes GitHub release branches and Y-drive files. Therefore, users can simply call `update_aux_measures()` to ensure that all auxiliary data measures are updated and that the corresponding release branches are synchronized with DEV.
-
-
-
-
+`update_aux_measures()` calls `pipfun::sync_release_branch()` when
+needed. Use `aux_pending()` to inspect the current release without
+changing any branch.

@@ -42,7 +42,7 @@ aux_gdm <- function(action  = c("update", "load"),
 
   } else {
 
-    dt <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    dt <- load_table(measure = measure, verbose = verbose)
 
     return(dt)
   }
@@ -63,7 +63,7 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
   #   _________________________________________________________
   #   Load raw file                               ####
 
-  df <- pipfun::load_from_gh(measure = "gdm",
+  df <- load_source(measure = "gdm",
                              owner  = owner,
                              branch = branch,
                              tag    = tag,
@@ -134,7 +134,7 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
   ##  ............................................................................
   ##  Merge with PFW                                                          ####
 
-  pfw    <-  pipload::load_aux_data(measure = "pfw")
+  pfw    <-  load_table(measure = "pfw")
   setattr(df, "aux_name", "gdm")
   key_cols <- c("country_code", "year", "reporting_level")
   setattr(df, "aux_key", key_cols)
@@ -173,8 +173,7 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
   ##  ............................................................................
   ##  Merge with inventory                                                    ####
 
-  inv <- fst::read_fst(gdm_inventory_path(),
-                       as.data.table = TRUE)
+  inv <- aux_value(gdm_inventory_rows())
 
   # Create survey_id column
   inv[,
@@ -186,9 +185,6 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
   # Upper and lower case are the same survey, as in pipdata
   codes <- c("country_code", "survey_acronym", "module")
   inv[, (codes) := lapply(.SD, toupper), .SDcols = codes]
-
-  # Subset GD rows
-  inv <- inv[module == "PC-GROUP"]
 
   # Keep the newest file of each survey, or the merge would repeat rows
   inv <- gdm_newest_version(inv)
@@ -249,7 +245,7 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
   # aux_country_list(force   = force,
   #                  branch  = branch)
 
-  cl   <- pipload::load_aux_data(measure = "country_list")
+  cl   <- load_table(measure = "country_list")
 
   df <- df[country_code %in% cl$country_code]
 
@@ -417,6 +413,17 @@ gdm_validate_output <- function(gdm, detail = getOption("pipaux.detail.output"))
   }
 }
 
+
+# Keep only the inputs to the grouped survey calculation. Ignore changes
+# to other modules and unrelated columns in the shared inventory.
+gdm_inventory_rows <- function() {
+  inv <- fst::read_fst(gdm_inventory_path(), as.data.table = TRUE)
+  rows <- inv[toupper(module) == "PC-GROUP",
+              .(country_code, surveyid_year, survey_acronym, module,
+                filename, vermast, veralt)]
+  setorderv(rows, names(rows))
+  return(rows)
+}
 
 #' Path of the survey inventory that GDM is merged with
 #'

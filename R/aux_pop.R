@@ -34,7 +34,7 @@ aux_pop <- function(action = c("update", "load"),
 
   } else {
 
-    df <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    df <- load_table(measure = measure, verbose = verbose)
 
     return(df)
   }
@@ -58,9 +58,7 @@ aux_pop_update <-  function(owner   = getOption("pipfun.ghowner"),
 
   # Get current year as max year
 
-  year_max <- Sys.Date() |>
-    format("%Y") |>
-    as.numeric()
+  year_max <- as.numeric(aux_value(.this_year()))
   #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   # From WDI   ---------
   #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -71,7 +69,7 @@ aux_pop_update <-  function(owner   = getOption("pipfun.ghowner"),
     # Now Emi's file is uploaded directly to GH. So we get it from there.
     # Load data
 
-    pop_main <- pipfun::load_from_gh(
+    pop_main <- load_source(
       measure = measure,
       owner  = owner,
       branch = branch,
@@ -90,7 +88,7 @@ aux_pop_update <-  function(owner   = getOption("pipfun.ghowner"),
     popmain_validate_raw(pop_main = pop_main, detail = detail)
 
     ### Ger special cases ---------
-    spop <- pipfun::load_from_gh(
+    spop <- load_source(
       measure = measure,
       filename = "spop",
       owner  = owner,
@@ -154,7 +152,7 @@ aux_pop_update <-  function(owner   = getOption("pipfun.ghowner"),
 
 
   # Remove any non-WDI countries
-  cl <- pipload::load_aux_data(measure = "country_list", verbose = verbose)
+  cl <- load_table(measure = "country_list", verbose = verbose)
 
   setDT(cl)
   pop <- pop[country_code %in% cl$country_code] |>

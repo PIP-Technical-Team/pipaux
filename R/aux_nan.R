@@ -27,7 +27,7 @@ aux_nan <- function(action          = c("update", "load"),
 
   if (action == "update") {
     # load nowcast growth rates
-    nan <- pipfun::load_from_gh(
+    nan <- load_source(
       measure = "nan",
       owner  = "PIP-Technical-Team",
       branch = branch,
@@ -53,7 +53,7 @@ aux_nan <- function(action          = c("update", "load"),
     )
 
   } else {
-    dt <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    dt <- load_table(measure = measure, verbose = verbose)
 
     return(dt)
   }

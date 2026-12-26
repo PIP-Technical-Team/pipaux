@@ -26,5 +26,6 @@ aux_gdp(
 \item{detail}{has an option TRUE/FALSE, default value is FALSE}
 }
 \description{
-Update or load GDP data.
+Update or load GDP data. The calculated table is saved before a copy is
+sent to GitHub. The copy is never used as an input.
 }

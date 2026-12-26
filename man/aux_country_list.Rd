@@ -28,9 +28,6 @@ logical if \code{action = "update"} or data.table if \code{action = "load"}
 Load or update dataset with WDI countries. See details.
 }
 \details{
-This function creates a combined dataset of countries in WDI and their
-respective regional classification by querying \code{wbstats::wb_countries()}, as
-well as reading from the PovcalNet Masterfile to fetch PCN region codes.
-
-The dependency on the PCN Masterfile should be changed in the future.
+The list uses the shared CLASS file. A country named in PFW must be
+included here.
 }

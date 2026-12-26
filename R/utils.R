@@ -4,11 +4,8 @@
 get_month_number <- function(month) {
 
   vapply(month, function(month){
-    d <- sprintf("1-%s-1960", month)
-    d <- as.Date(d, format = "%d-%B-%Y")
-    m <-  substr((as.character(d)), 6, 7)
-    m <- as.numeric(m)
-    return(m)
+    # The files use English names; as.Date() would use the computer's language
+    as.numeric(match(tolower(substr(month, 1, 3)), tolower(month.abb)))
   }, FUN.VALUE = numeric(1),
      USE.NAMES = FALSE)
 
@@ -25,12 +22,8 @@ days_in_month <- function(month, year) {
     # Early return if missing
     if (is.na(month) || is.na(year)) return(NA_real_)
 
-    # Create date
-    d <- sprintf("1-%s-%s", month, year)
-    d <- as.Date(d, format = "%d-%B-%Y")
-
     # Month number
-    m <-  substr((as.character(d)), 6, 7)
+    m <- sprintf("%02d", get_month_number(month))
 
     # Check for leap year
     leap <- 0
@@ -428,6 +421,16 @@ save_aux_to_gh <- function(df,
                        ext       = "csv",
                        ...) {
 
+  # During an update the copy goes out after the table is saved
+  if (!is.null(.pipaux$collect)) {
+    .pipaux$collect$publish <- c(
+      list(df = df, measure = measure, owner = owner, repo = repo,
+           branch = branch, tag = tag, filename = filename, ext = ext),
+      list(...)
+    )
+    return(invisible(NULL))
+  }
+
   # Create the branch from DEV if it does not yet exist
   if (!pipfun::confirm_branch_exists(branch = branch, owner = owner, repo = repo)) {
     pipfun::create_new_branch(
@@ -521,6 +524,19 @@ pip_aux_save <- \(x,
     }
   }
 
+  # During an update stamp saves the table itself, with its parents
+  if (identical(.pipaux$collect$id, as.character(id))) {
+    if (!is.null(dots$pk)) {
+      stamp::st_pk(x_to_save, keys = dots$pk, check_unique = TRUE)
+      x_to_save <- stamp::st_with_pk(x_to_save, keys = dots$pk)
+    }
+    .pipaux$collect$value <- c(
+      list(x = x_to_save),
+      dots[intersect(names(dots), c("metadata", "code", "code_label"))]
+    )
+    return(invisible(list(collected = TRUE)))
+  }
+
   # Save to the aux_data_path using pipload::pip_write
   res <- do.call(
     pipload::pip_write,
@@ -566,20 +582,6 @@ pip_aux_save <- \(x,
   invisible(res)
 }
 
-read_dependencies <- function(gh_user, owner) {
-  dependencies <- paste(gh_user,
-                        owner,
-                        "pipaux/metadata/Data/new_dependency.yml",
-                        sep = "/") |>
-    yaml::read_yaml()
-
-  sapply(dependencies, \(x) if (length(x))
-    strsplit(x, ",\\s+")[[1]]
-    else
-      character())
-}
-
-
 # data.table is generally careful to minimize the scope for namespace
 # conflicts (i.e., functions with the same name as in other packages);
 # a more conservative approach using @importFrom should be careful to
@@ -622,30 +624,21 @@ hash_code <- function(x) {
 
 #' Initialize auxiliary data update log
 #'
-#' Creates a new log for tracking auxiliary data updates within a cascade.
-#' If a log already exists in the current cascade, reuses the existing log
-#' instead of creating a new one.
+#' Starts a new log or appends to an existing one.
 #'
 #' @param overwrite logical: If `TRUE` (default), overwrites existing log file.
 #'   If `FALSE`, appends to existing log.
 #'
+#' @param log_name Optional name for the log.
 #' @return character: Name of the initialized log
 #'
 #' @keywords internal
-init_aux_log <- function(overwrite = TRUE) {
-
-  # If already inside a cascade, reuse existing log
-  if (rlang::env_has(.piplogenv, "active_aux_log")) {
-    return(.piplogenv$active_aux_log)
+init_aux_log <- function(overwrite = TRUE, log_name = NULL) {
+  log_name <- log_name %||% "pipaux_update_log"
+  if (overwrite || is.null(tryCatch(pipfun::log_get(log_name),
+                                   error = function(e) NULL))) {
+    pipfun::log_init(log_name, overwrite = overwrite)
   }
-
-  # Unique name per cascade
-  # log_name <- paste0(
-  #   "pipaux_update_log_",
-  #   format(Sys.time(), "%Y%m%d_%H%M%S")
-  # )
-  log_name <- "pipaux_update_log"  
-  pipfun::log_init(log_name, overwrite = overwrite)
 
   .piplogenv$active_aux_log <- log_name
   .piplogenv$last_aux_log   <- log_name

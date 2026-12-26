@@ -25,7 +25,7 @@ aux_indicators <- function(action  = c("update", "load"),
 
   if (action == "update") {
     df <-
-      pipfun::load_from_gh(
+      load_source(
         measure = measure,
         owner  = owner,
         branch = branch,
@@ -69,7 +69,7 @@ aux_indicators <- function(action  = c("update", "load"),
 
   } else  {
 
-    df <- pipload::load_aux_data(measure = measure, verbose = verbose)
+    df <- load_table(measure = measure, verbose = verbose)
 
     return(df)
   }
