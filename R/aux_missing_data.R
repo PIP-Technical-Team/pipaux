@@ -199,11 +199,17 @@ aux_missing_data <- function(action  = c("update", "load"),
           on = c("country_code", "year")]
 
 # Add welfare type -----
-    # Gaps are filled over all reference years, not only over the missing ones,
-    # so the type of a year does not depend on which other years are missing.
-    ig_all <- ig[gr,
+    # Gaps are filled over every year with a known group, also years outside the
+    # reference years, and not only over the missing ones. So the type of a year
+    # does not depend on which other years are missing.
+    all_years <- unique(rbind(gr, ig[, .(country_code, year)]))
+
+    ig_all <- ig[all_years,
                  on = c("country_code", "year"),
                  .(country_code, year, income_group_code)]
+
+    # aux_income_groups() writes a group it does not know as empty text
+    ig_all[income_group_code == "", income_group_code := NA_character_]
 
     setorder(ig_all, country_code, year)
 

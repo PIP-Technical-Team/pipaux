@@ -153,6 +153,38 @@ test_that("years without income group take the nearest known one", {
   expect_identical(x[country_code == "EEE", welfare_type], rep("income", 4))
 })
 
+test_that("an income group written as empty text is not known", {
+  inputs <- missing_data_inputs()
+  inputs$income_groups[
+    country_code == "FFF",
+    income_group_code := c("LIC", "", "HIC", "HIC")
+  ]
+
+  x <- run_missing_data(inputs)$x
+
+  expect_identical(
+    x[country_code == "FFF", welfare_type],
+    c("consumption", "income", "income", "income")
+  )
+})
+
+test_that("a group known only outside the reference years is used", {
+  inputs <- missing_data_inputs()
+  inputs$income_groups <- rbind(
+    inputs$income_groups,
+    data.table::data.table(
+      country_code      = "GGG",
+      year              = 2004L,
+      income_group_code = "HIC"
+    )
+  )
+
+  x <- run_missing_data(inputs)$x
+
+  expect_identical(x[country_code == "GGG", welfare_type], rep("income", 4))
+  expect_identical(years_listed(x, "GGG"), 2000:2003)
+})
+
 test_that("a country without any income group is consumption", {
   x <- run_missing_data()$x
 
