@@ -185,6 +185,54 @@ test_that("a group known only outside the reference years is used", {
   expect_identical(years_listed(x, "GGG"), 2000:2003)
 })
 
+test_that("a gap at the end takes the last known group, not the first", {
+  inputs <- missing_data_inputs()
+  inputs$income_groups <- data.table::data.table(
+    country_code      = c("FFF", "FFF"),
+    year              = c(1999, 2001),
+    income_group_code = c("LIC", "HIC")
+  )
+
+  x <- run_missing_data(inputs)$x
+
+  expect_identical(x[country_code == "FFF", welfare_type], rep("income", 4))
+})
+
+test_that("random groups with gaps follow the rule year by year", {
+  years  <- 1996:2007
+  groups <- c("HIC", "LIC", "LMIC", "UMIC", "", NA_character_)
+
+  # The rule, written out: own group, else the next known, else the last known
+  group_by_hand <- function(codes, year) {
+    known <- years[!is.na(codes) & codes != ""]
+    if (length(known) == 0) {
+      return(NA_character_)
+    }
+    later <- known[known >= year]
+    from  <- if (length(later) > 0) min(later) else max(known)
+    codes[years == from]
+  }
+
+  set.seed(20261226)
+  for (i in seq_len(50)) {
+    codes  <- sample(groups, length(years), replace = TRUE)
+    inputs <- missing_data_inputs()
+    inputs$income_groups <- data.table::data.table(
+      country_code      = "FFF",
+      year              = years,
+      income_group_code = codes
+    )
+
+    x      <- run_missing_data(inputs)$x
+    byhand <- vapply(2000:2003, group_by_hand, character(1), codes = codes)
+
+    expect_identical(
+      x[country_code == "FFF", welfare_type],
+      ifelse(byhand %in% "HIC", "income", "consumption")
+    )
+  }
+})
+
 test_that("a country without any income group is consumption", {
   x <- run_missing_data()$x
 

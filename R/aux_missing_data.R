@@ -199,23 +199,18 @@ aux_missing_data <- function(action  = c("update", "load"),
           on = c("country_code", "year")]
 
 # Add welfare type -----
-    # Gaps are filled over every year with a known group, also years outside the
-    # reference years, and not only over the missing ones. So the type of a year
-    # does not depend on which other years are missing.
-    all_years <- unique(rbind(gr, ig[, .(country_code, year)]))
+    # The rolling join gives each year its own group or, without one, the next
+    # known group and, after the last known one, that last group (rollends).
+    # aux_income_groups() writes a group it does not know as empty text.
+    # Not na_focb(): in collapse 2.1.6 it fills a gap at the end with the first
+    # value of the series.
+    ig_known <- ig[!is.na(income_group_code) & income_group_code != ""]
 
-    ig_all <- ig[all_years,
-                 on = c("country_code", "year"),
-                 .(country_code, year, income_group_code)]
-
-    # aux_income_groups() writes a group it does not know as empty text
-    ig_all[income_group_code == "", income_group_code := NA_character_]
-
-    setorder(ig_all, country_code, year)
-
-    ig_all[,
-           income_group_code := na_locf(na_focb(income_group_code)),
-           by = country_code]
+    ig_all <- ig_known[gr,
+                       on       = c("country_code", "year"),
+                       roll     = -Inf,
+                       rollends = TRUE,
+                       .(country_code, year, income_group_code)]
 
     # %in% is FALSE for a country without any known group
     ig_all[,
