@@ -64,9 +64,9 @@ aux_value <- function(default) {
   if (is.null(.pipaux$collect)) default else .pipaux$collect$value_input
 }
 
-aux_ref_years <- function(year = .this_year()) {
-  1981:as.integer(year)
-}
+# The years of missing_data. pipfun has the rule; ask it at each run, because
+# `gls` keeps the years of the day on which pipaux was installed.
+aux_ref_years <- \() pipfun::pip_create_globals()$PIP_REF_YEARS
 
 aux_branch <- function() {
   release <- get_from_auxenv("wrk_release")
@@ -343,12 +343,9 @@ aux_builder <- function(args, files, values, published) {
     tryCatch(
       do.call(fun, call_args),
       error = function(e) {
-        # purrr::map() wraps errors from individual files.
-        # Direct reader errors also carry the failing call itself.
-        reader <- conditionCall(e)[[1L]]
-        external <- rlang::cnd_inherits(e, "stamp_external_failure") ||
-          identical(reader, quote(load_from_gh)) ||
-          identical(reader, quote(pip_read))
+        # load_source() and load_table() name every failed read. Look through
+        # the errors that wrap it, as purrr::map() does.
+        external <- rlang::cnd_inherits(e, "stamp_external_failure")
         rlang::abort(
           conditionMessage(e),
           class = if (external) "stamp_external_failure" else
@@ -420,7 +417,7 @@ aux_plan <- function(measures, inputs, args = NULL, reviewed = character()) {
     } else {
       value <- tryCatch({
         if (identical(input$values, "year")) year
-        else if (identical(input$values, "years")) aux_ref_years(year)
+        else if (identical(input$values, "years")) aux_ref_years()
         else if (is.function(input$values)) input$values()
       }, error = identity)
       if (inherits(value, "error")) {

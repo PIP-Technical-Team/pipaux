@@ -1,13 +1,17 @@
 # Keep the real planner and version store. All outside inputs, branch changes
 # and uploads are local to the test.
 local_aux_release <- function(env = parent.frame()) {
-  store <- as.character(fs::path_real(withr::local_tempdir(.local_envir = env)))
+  main <- as.character(fs::path_real(withr::local_tempdir(.local_envir = env)))
+  store <- file.path(main, "aux_data")
   testthat::local_mocked_bindings(
     .stamp_aliases = new.env(parent = emptyenv()),
     .package = "stamp", .env = env
   )
+  # As pipfun does in a new pipeline folder: the main folder is a store too,
+  # and the tables must still go into the list of "aux".
+  stamp::st_init(main, verbose = FALSE)
   stamp::st_init(store, alias = "aux", verbose = FALSE)
-  withr::local_options(pipfun.main_dir = store, .local_envir = env)
+  withr::local_options(pipfun.main_dir = main, .local_envir = env)
   fake <- new.env(parent = emptyenv())
   fake$store <- store
   fake$branch <- "20990101_TEST"

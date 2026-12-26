@@ -252,9 +252,9 @@ test_that("missing_data uses this run's years across a change of year", {
   definitions$missing_data$parents <- NULL
   testthat::local_mocked_bindings(
     .AUX_INPUTS = definitions,
-    .this_year = function() {
+    aux_ref_years = function() {
       fake$asked <- fake$asked + 1L
-      as.character(fake$year)
+      1981:fake$year
     },
     load_table = function(measure, ...) copy(inputs[[measure]]),
     .package = "pipaux"
@@ -334,4 +334,16 @@ test_that("an alias from another release cannot receive the update log", {
   expect_error(update_aux_measures("pfw", log_save = TRUE), "Alias")
   expect_identical(aux_files_now(other), before)
   expect_length(fake$events, 0L)
+})
+
+test_that("the years of missing_data follow the rule of pipfun", {
+  expect_identical(aux_ref_years(), pipfun::pip_create_globals()$PIP_REF_YEARS)
+})
+
+test_that("tables go into the list of aux, not of the store around it", {
+  fake <- local_aux_release()
+  result <- update_aux_measures("countries")
+  expect_true(all(result$status == "built"))
+  expect_equal(nrow(stamp::st_catalog_query("aux")), 3L)
+  expect_equal(nrow(stamp::st_catalog_query()), 0L)
 })
