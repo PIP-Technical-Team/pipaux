@@ -11,7 +11,8 @@
 # GGG  no survey and no income group                            -> all years
 
 missing_data_inputs <- function() {
-  years <- 2000:2003
+  # Doubles, as in the saved tables
+  years <- as.numeric(2000:2003)
 
   nac_rows <- function(country, year, value, level = "national") {
     data.table::data.table(
