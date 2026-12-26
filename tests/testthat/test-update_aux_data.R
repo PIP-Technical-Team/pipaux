@@ -223,6 +223,27 @@ test_that("a GDP saved just before its record was lost still sends its copy", {
   expect_identical(fake$copy$gdp, 2)
 })
 
+test_that("a GDP made again with the same result sends no second copy", {
+  fake <- local_aux_release()
+  inputs <- .AUX_INPUTS
+  inputs$gdp$parents <- "country_list"
+  testthat::local_mocked_bindings(
+    .AUX_INPUTS = inputs,
+    aux_gdp_update = function(...) {
+      data.table(country_code = "AAA", reporting_level = "national",
+                 year = 2000, gdp = 2)
+    },
+    .package = "pipaux"
+  )
+  copies <- function() sum(fake$events == "copy aux_gdp")
+  gdp <- function() update_aux_measures("gdp")[measure == "gdp", status]
+  expect_identical(gdp(), "built")
+  expect_identical(copies(), 1L)
+  fake$input$country_list[1, country_name := "renamed"]
+  expect_identical(gdp(), "unchanged")
+  expect_identical(copies(), 1L)
+})
+
 test_that("a second refusal to write leaves unrelated tables free to run", {
   fake <- local_aux_release()
   save <- stamp::st_save

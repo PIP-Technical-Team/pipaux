@@ -282,6 +282,24 @@ aux_last_run <- function(measure, alias) {
   run
 }
 
+# Is the last record of a table the first one of its version? It is also for an
+# "unchanged" table when the drive was lost after a save and before its record:
+# the copy of that save has not gone out.
+aux_first_record <- function(measure, alias) {
+  path    <- aux_table_path(measure)
+  last    <- stamp::st_execution_info(path, alias = alias)$outcome
+  earlier <- last$previous_id
+  while (!is.null(earlier)) {
+    run <- stamp::st_execution_info(path, receipt_id = earlier,
+                                    alias = alias)$outcome
+    if (startsWith(run$outcome, "success_")) {
+      return(!identical(run$output$version_id, last$output$version_id))
+    }
+    earlier <- run$previous_id
+  }
+  TRUE
+}
+
 aux_table_path <- \(measure) {
   as.character(fs::path(get_from_auxenv("aux_data_path"), measure, ext = "qs2"))
 }
@@ -474,11 +492,14 @@ aux_make <- function(measures, update_args = list(action = "update"),
     measure = aux_table_name(result$path),
     result[c("status", "reason", "msg", "version_id")]
   )
-  # "unchanged" too: the drive can be lost after a save and before its record,
-  # and then the copy of that save has not gone out.
-  sent <- out[status %in% c("built", "unchanged"), measure]
-  for (m in intersect(sent, names(published))) {
-    tryCatch(do.call(save_aux_to_gh, published[[m]]), error = function(e) {
+  alias <- get_from_auxenv("aux_alias")
+  done  <- out[status %in% c("built", "unchanged"), measure]
+  for (m in intersect(done, names(published))) {
+    tryCatch({
+      if (out[measure == m, status] == "built" || aux_first_record(m, alias)) {
+        do.call(save_aux_to_gh, published[[m]])
+      }
+    }, error = function(e) {
       out[measure == m, msg := paste("Saved, but its copy did not reach",
                                      "GitHub:", conditionMessage(e))]
     })
