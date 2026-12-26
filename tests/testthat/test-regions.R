@@ -114,3 +114,60 @@ test_that("aux_regions() requires GitHub and filesystem access", {
   skip("requires GitHub and filesystem access")
 })
 
+# aux_regions(action = "update") with a made-up country list ---------------
+
+run_regions <- function(country_list) {
+  saved <- NULL
+
+  testthat::local_mocked_bindings(
+    get_from_auxenv = function(key) {
+      list(release = "20260401", identity = "TEST")
+    },
+    pip_aux_save = function(...) {
+      saved <<- list(...)
+      TRUE
+    },
+    .package = "pipaux"
+  )
+  testthat::local_mocked_bindings(
+    load_aux_data = function(measure, verbose) {
+      data.table::copy(country_list)
+    },
+    .package = "pipload"
+  )
+
+  aux_regions(action = "update")
+  saved
+}
+
+test_that("aux_regions() keeps the official and the older regions", {
+  country_list <- data.table::data.table(
+    country_code      = c("AAA", "BBB", "CCC"),
+    region            = c("South Asia", "Middle East", "South Asia"),
+    region_code       = c("SAS", "MEA", "SAS"),
+    regionpcn         = c("South Asia", "South Asia", "Other High Income"),
+    regionpcn_code    = c("SAR", "SAR", "OHI"),
+    africa_split      = NA_character_,
+    africa_split_code = NA_character_,
+    world             = "World",
+    world_code        = "WLD"
+  )
+
+  saved <- run_regions(country_list)
+  x     <- saved$x
+
+  expect_identical(x[grouping_type == "region", region_code], c("MEA", "SAS"))
+  expect_identical(
+    x[grouping_type == "regionpcn", region_code],
+    c("OHI", "SAR")
+  )
+  expect_identical(x[region_code == "SAR", region], "South Asia")
+
+  # A country without a group adds no row
+  expect_false("africa_split" %in% x$grouping_type)
+  expect_false(anyNA(x$region_code))
+
+  # The code alone is the key of the saved table
+  expect_identical(saved$pk, "region_code")
+  expect_identical(anyDuplicated(x$region_code), 0L)
+})

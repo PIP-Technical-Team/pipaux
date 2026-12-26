@@ -90,3 +90,57 @@ test_that("cl_validate_raw() works", {
   })
 })
 
+# aux_country_list(action = "update") with a made-up CLASS file -------------
+
+class_file <- function() {
+  data.table::data.table(
+    code             = c("AAA", "AAA", "BBB", "CCC"),
+    economy          = c("Old name", "Country A", "Country B", "Country C"),
+    year_data        = c(2023, 2024, 2024, 2024),
+    region           = c(rep("South Asia", 3), "Middle East"),
+    region_code      = c(rep("SAS", 3), "MEA"),
+    regionpcn        = c(rep("South Asia", 2), "Other High Income", "South Asia"),
+    regionpcn_code   = c("SAS", "SAS", "OHI", "SAS"),
+    regionssa        = "",
+    regionssa_code   = "",
+    fcv              = c("No", "No", "Yes", "No")
+  )
+}
+
+run_country_list <- function() {
+  saved <- NULL
+
+  testthat::local_mocked_bindings(
+    get_from_auxenv = function(key) {
+      list(release = "20260401", identity = "TEST")
+    },
+    pip_aux_save = function(...) {
+      saved <<- list(...)
+      TRUE
+    },
+    .package = "pipaux"
+  )
+  testthat::local_mocked_bindings(
+    load_from_gh = function(...) class_file(),
+    .package = "pipfun"
+  )
+
+  aux_country_list(action = "update", detail = FALSE)
+  saved
+}
+
+test_that("the older South Asia is SAR and the official one stays SAS", {
+  x <- run_country_list()$x
+  data.table::setorder(x, country_code)
+
+  expect_identical(x$country_code, c("AAA", "BBB", "CCC"))
+  expect_identical(x$regionpcn_code, c("SAR", "OHI", "SAR"))
+  expect_identical(x$region_code, c("SAS", "SAS", "MEA"))
+})
+
+test_that("the country list is made again when the function that builds it changes", {
+  saved <- run_country_list()
+
+  expect_identical(saved$code_label, "aux_country_list_update")
+  expect_identical(saved$code, aux_country_list_update)
+})

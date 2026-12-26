@@ -54,8 +54,10 @@ aux_country_list <- function(action       = c("update", "load"),
       id       = measure,
       pk       = key_cols,
       metadata = list(gh = gh),
-      code     = aux_country_list,
-      code_label = "aux_country_list",
+      # The function that builds the table: check_y_drive_status() makes the
+      # table again only when the function named here changes
+      code     = aux_country_list_update,
+      code_label = "aux_country_list_update",
       ...
     )
 
@@ -117,7 +119,11 @@ aux_country_list_update <-
     dt[country_code == "TWN",
        country_name  := "Taiwan, China"]
 
-
+    # The official regions and the older PIP regions both call South Asia SAS,
+    # with different countries. aux_regions() and the API know a region only by
+    # its code, so the older one is SAR, as in the published tables.
+    dt[regionpcn_code == "SAS",
+       regionpcn_code := "SAR"]
 
 
     ssa_old <- grep("regionssa", names(dt), value = TRUE)
@@ -202,7 +208,7 @@ cl_validate_raw <- function(cl, detail = getOption("pipaux.detail.raw")){
                 ` should be character") |>
     validate_if(is.character(regionpcn_code),
                 description = "`regionpcn_code` should be character") |>
-    validate_cols(in_set(c("SSA", "OHI", "SAS", "ECA", "LAC", "EAP", "MNA")),
+    validate_cols(in_set(c("SSA", "OHI", "SAR", "ECA", "LAC", "EAP", "MNA")),
                   regionpcn_code, description = "`regionpcn_code` values within range") |>
     validate_if(is.character(region),
                 description = "`region` should be character") |>
