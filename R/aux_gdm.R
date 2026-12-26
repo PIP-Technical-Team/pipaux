@@ -183,6 +183,10 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
     surveyid_year := as.numeric(surveyid_year)
   ]
 
+  # Upper and lower case are the same survey, as in pipdata
+  codes <- c("country_code", "survey_acronym", "module")
+  inv[, (codes) := lapply(.SD, toupper), .SDcols = codes]
+
   # Subset GD rows
   inv <- inv[module == "PC-GROUP"]
 
@@ -196,7 +200,7 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
                  "survey_id")] |>
     unique()
 
-  # Upper case on both sides, as in the inventory after gdm_newest_version()
+  # Upper case on both sides of the merge
   df[, survey_acronym := toupper(survey_acronym)]
 
   # Merge to add PIP survey_id
@@ -443,16 +447,16 @@ gdm_inventory_path <- function() {
 #'
 #' The highest master version, then the highest alternative version: for
 #' example, `V01_M_V06_A` is master version 1, alternative version 6. The
-#' versions are compared as numbers, and upper and lower case are the same. It
-#' is the rule of `pd_newest_survey_versions()` in pipdata, which chooses the
-#' files that are processed. Two different files with the same version are both
+#' versions are compared as numbers. It is the rule of
+#' `pd_newest_survey_versions()` in pipdata, which chooses the files that are
+#' processed. Two different files with the same version are both
 #' kept, so that [gdm_validate_output()] reports the repeated rows.
 #'
-#' @param inv data.table: rows of the inventory, with `country_code`,
-#'   `surveyid_year`, `survey_acronym`, `vermast` and `veralt`.
+#' @param inv data.table: rows of the inventory of one module, with
+#'   `country_code`, `surveyid_year` and `survey_acronym` in one case,
+#'   `vermast`, `veralt` and `survey_id`.
 #'
-#' @return The rows of `inv` with the newest version of each survey, and the
-#'   acronym in upper case.
+#' @return The rows of `inv` with the newest version of each survey.
 #' @keywords internal
 gdm_newest_version <- function(inv) {
   version_number <- function(version) {
@@ -461,7 +465,6 @@ gdm_newest_version <- function(inv) {
 
   inv <- copy(inv)
   inv[, `:=`(
-    survey_acronym      = toupper(survey_acronym),
     master_version      = version_number(vermast),
     alternative_version = version_number(veralt)
   )]

@@ -182,7 +182,7 @@ test_that("gdm_inventory_path() errors when the pipeline folder is not set", {
 # aux_gdm_update() with made-up inputs --------------------------------------
 
 # Runs the update with the given inventory and returns the table to be saved
-run_gdm_update <- function(files, acronym = "SURV") {
+run_gdm_update <- function(files, acronym = "SURV", module = "PC-GROUP") {
   version <- function(letter) {
     pattern <- paste0(".*_(V[^_]*)_", letter, "_.*")
     tolower(sub(pattern, "\\1", files, ignore.case = TRUE))
@@ -198,7 +198,7 @@ run_gdm_update <- function(files, acronym = "SURV") {
       survey_acronym = acronym,
       vermast        = version("M"),
       veralt         = version("A"),
-      module         = "PC-GROUP"
+      module         = module
     ),
     file.path(main_dir, "_inventory", "inventory.fst")
   )
@@ -255,19 +255,18 @@ test_that("aux_gdm_update() names the newest version of a grouped survey", {
   expect_identical(run_gdm_update(rev(files))$survey_id, newest)
 })
 
-test_that("versions are compared as numbers, whatever the case of the acronym", {
+test_that("versions are compared as numbers", {
   files <- c(
     "AAA_2010_SURV_V01_M_V100_A_PIP_PC-GROUP.dta",
     "AAA_2010_SURV_V01_M_V99_A_PIP_PC-GROUP.dta",
-    "BBB_2011_surv_V01_M_V02_A_PIP_PC-GROUP.dta",
     "BBB_2011_SURV_V01_M_V01_A_PIP_PC-GROUP.dta"
   )
 
   expect_identical(
-    run_gdm_update(files, acronym = c("SURV", "SURV", "surv", "SURV"))$survey_id,
+    run_gdm_update(files)$survey_id,
     c(
       "AAA_2010_SURV_V01_M_V100_A_PIP_PC-GROUP",
-      "BBB_2011_SURV_V01_M_V02_A_PIP_PC-GROUP"
+      "BBB_2011_SURV_V01_M_V01_A_PIP_PC-GROUP"
     )
   )
 })
@@ -291,4 +290,24 @@ test_that("two files with the same version stop the update, a repeated one not",
 
   expect_error(run_gdm_update(files))
   expect_identical(nrow(run_gdm_update(files[c(2, 2, 3)])), 2L)
+})
+
+test_that("country, acronym and module are the same in upper or lower case", {
+  files <- c(
+    "AAA_2010_SURV_V01_M_V01_A_PIP_PC-GROUP.dta",
+    "aaa_2010_SURV_V01_M_V02_A_PIP_PC-GROUP.dta",
+    "AAA_2010_surv_V01_M_V03_A_PIP_PC-GROUP.dta",
+    "AAA_2010_SURV_V01_M_V04_A_PIP_pc-group.dta",
+    "bbb_2011_surv_V01_M_V01_A_PIP_pc-group.dta"
+  )
+  acronym <- c("SURV", "SURV", "surv", "SURV", "surv")
+  module  <- c("PC-GROUP", "PC-GROUP", "PC-GROUP", "pc-group", "pc-group")
+
+  # Each of the versions 2 to 4 differs from the first in one code only
+  for (last in 2:4) {
+    rows <- c(1:last, 5)
+    x    <- run_gdm_update(files[rows], acronym[rows], module[rows])
+
+    expect_identical(x$survey_id, toupper(sub("[.]dta", "", files[c(last, 5)])))
+  }
 })
