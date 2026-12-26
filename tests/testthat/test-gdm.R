@@ -184,7 +184,7 @@ test_that("gdm_inventory_path() errors when the pipeline folder is not set", {
 # Runs the update with the given inventory and returns the table to be saved
 run_gdm_update <- function(files, acronym = "SURV") {
   version <- function(letter) {
-    pattern <- paste0(".*_(V[0-9]+)_", letter, "_.*")
+    pattern <- paste0(".*_(V[^_]*)_", letter, "_.*")
     tolower(sub(pattern, "\\1", files, ignore.case = TRUE))
   }
 
@@ -270,4 +270,25 @@ test_that("versions are compared as numbers, whatever the case of the acronym", 
       "BBB_2011_SURV_V01_M_V02_A_PIP_PC-GROUP"
     )
   )
+})
+
+test_that("a version without a number stops the update", {
+  files <- c(
+    "AAA_2010_SURV_V01_M_V01_A_PIP_PC-GROUP.dta",
+    "AAA_2010_SURV_V02_M_VX_A_PIP_PC-GROUP.dta",
+    "BBB_2011_SURV_V01_M_V01_A_PIP_PC-GROUP.dta"
+  )
+
+  expect_error(run_gdm_update(files), "must contain a number")
+})
+
+test_that("two files with the same version stop the update, a repeated one not", {
+  files <- c(
+    "AAA_2010_SURV_V01_M_V1_A_PIP_PC-GROUP.dta",
+    "AAA_2010_SURV_V01_M_V01_A_PIP_PC-GROUP.dta",
+    "BBB_2011_SURV_V01_M_V01_A_PIP_PC-GROUP.dta"
+  )
+
+  expect_error(run_gdm_update(files))
+  expect_identical(nrow(run_gdm_update(files[c(2, 2, 3)])), 2L)
 })

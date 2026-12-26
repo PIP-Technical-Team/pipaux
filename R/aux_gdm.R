@@ -186,14 +186,15 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
   # Subset GD rows
   inv <- inv[module == "PC-GROUP"]
 
-  # Keep one file per survey, or the merge would repeat rows
+  # Keep the newest file of each survey, or the merge would repeat rows
   inv <- gdm_newest_version(inv)
 
   # Subset columns
   inv <- inv[, c("country_code",
                  "surveyid_year",
                  "survey_acronym",
-                 "survey_id")]
+                 "survey_id")] |>
+    unique()
 
   # Upper case on both sides, as in the inventory after gdm_newest_version()
   df[, survey_acronym := toupper(survey_acronym)]
@@ -444,16 +445,18 @@ gdm_inventory_path <- function() {
 #' example, `V01_M_V06_A` is master version 1, alternative version 6. The
 #' versions are compared as numbers, and upper and lower case are the same. It
 #' is the rule of `pd_newest_survey_versions()` in pipdata, which chooses the
-#' files that are processed.
+#' files that are processed. Two different files with the same version are both
+#' kept, so that [gdm_validate_output()] reports the repeated rows.
 #'
 #' @param inv data.table: rows of the inventory, with `country_code`,
 #'   `surveyid_year`, `survey_acronym`, `vermast` and `veralt`.
 #'
-#' @return `inv` with one row per survey and the acronym in upper case.
+#' @return The rows of `inv` with the newest version of each survey, and the
+#'   acronym in upper case.
 #' @keywords internal
 gdm_newest_version <- function(inv) {
   version_number <- function(version) {
-    as.integer(gsub("[^0-9]", "", version))
+    suppressWarnings(as.integer(gsub("[^0-9]", "", version)))
   }
 
   inv <- copy(inv)
@@ -463,9 +466,23 @@ gdm_newest_version <- function(inv) {
     alternative_version = version_number(veralt)
   )]
 
+  no_number <- inv[
+    is.na(master_version) | is.na(alternative_version),
+    survey_id
+  ]
+  if (length(no_number) > 0) {
+    cli::cli_abort(
+      "The version must contain a number, for example V01: {.val {no_number}}."
+    )
+  }
+
   survey <- c("country_code", "surveyid_year", "survey_acronym")
-  setorderv(inv, c(survey, "master_version", "alternative_version"))
-  inv <- unique(inv, by = survey, fromLast = TRUE)
+  inv <- inv[, .SD[master_version == max(master_version)], by = survey]
+  inv <- inv[
+    ,
+    .SD[alternative_version == max(alternative_version)],
+    by = survey
+  ]
   inv[, c("master_version", "alternative_version") := NULL]
 
   return(inv)
