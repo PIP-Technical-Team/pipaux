@@ -186,21 +186,17 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
   # Subset GD rows
   inv <- inv[module == "PC-GROUP"]
 
+  # Keep one file per survey, or the merge would repeat rows
+  inv <- gdm_newest_version(inv)
+
   # Subset columns
   inv <- inv[, c("country_code",
                  "surveyid_year",
                  "survey_acronym",
                  "survey_id")]
 
-  # Keep one survey_id per key, or the merge would repeat rows: the highest,
-  # which is the newest version. setorder() sorts the same on every computer.
-  inv[, survey_id := toupper(survey_id)]
-  setorder(inv, country_code, surveyid_year, survey_acronym, survey_id)
-  inv <- unique(
-    inv,
-    by       = c("country_code", "surveyid_year", "survey_acronym"),
-    fromLast = TRUE
-  )
+  # Upper case on both sides, as in the inventory after gdm_newest_version()
+  df[, survey_acronym := toupper(survey_acronym)]
 
   # Merge to add PIP survey_id
   df <- merge(df, inv,
@@ -234,6 +230,8 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
 
   # Sort rows
   setorder(df, country_code, surveyid_year, pop_data_level)
+
+  df[, survey_id := toupper(survey_id)]
 
   # Sort columns
   setcolorder(df, "survey_id")
@@ -438,4 +436,37 @@ gdm_inventory_path <- function() {
   }
 
   return(fs::path(main_dir, "_inventory", "inventory.fst"))
+}
+
+#' Newest version of each grouped survey in the inventory
+#'
+#' The highest master version, then the highest alternative version: for
+#' example, `V01_M_V06_A` is master version 1, alternative version 6. The
+#' versions are compared as numbers, and upper and lower case are the same. It
+#' is the rule of `pd_newest_survey_versions()` in pipdata, which chooses the
+#' files that are processed.
+#'
+#' @param inv data.table: rows of the inventory, with `country_code`,
+#'   `surveyid_year`, `survey_acronym`, `vermast` and `veralt`.
+#'
+#' @return `inv` with one row per survey and the acronym in upper case.
+#' @keywords internal
+gdm_newest_version <- function(inv) {
+  version_number <- function(version) {
+    as.integer(gsub("[^0-9]", "", version))
+  }
+
+  inv <- copy(inv)
+  inv[, `:=`(
+    survey_acronym      = toupper(survey_acronym),
+    master_version      = version_number(vermast),
+    alternative_version = version_number(veralt)
+  )]
+
+  survey <- c("country_code", "surveyid_year", "survey_acronym")
+  setorderv(inv, c(survey, "master_version", "alternative_version"))
+  inv <- unique(inv, by = survey, fromLast = TRUE)
+  inv[, c("master_version", "alternative_version") := NULL]
+
+  return(inv)
 }

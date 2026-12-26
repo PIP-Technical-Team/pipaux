@@ -10,7 +10,7 @@
   (`regionpcn_code`), because SAS is the official region. The table is now also
   made again when `aux_country_list_update()` changes.
 - `aux_gdm()` names the newest version of a grouped survey, not the first one of
-  the inventory.
+  the inventory. The rule is the one of `pipdata`: the highest version number.
 - `aux_cp()` gives two different years of income per person and of GDP growth.
   Before, 23 countries had the same year twice.
 - `aux_cp()` saves the table for the Venn chart (`charts$venn`) again, with the

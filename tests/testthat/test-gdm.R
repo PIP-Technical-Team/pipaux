@@ -182,7 +182,12 @@ test_that("gdm_inventory_path() errors when the pipeline folder is not set", {
 # aux_gdm_update() with made-up inputs --------------------------------------
 
 # Runs the update with the given inventory and returns the table to be saved
-run_gdm_update <- function(files) {
+run_gdm_update <- function(files, acronym = "SURV") {
+  version <- function(letter) {
+    pattern <- paste0(".*_(V[0-9]+)_", letter, "_.*")
+    tolower(sub(pattern, "\\1", files, ignore.case = TRUE))
+  }
+
   main_dir <- withr::local_tempdir()
   dir.create(file.path(main_dir, "_inventory"))
   fst::write_fst(
@@ -190,7 +195,9 @@ run_gdm_update <- function(files) {
       filename       = files,
       country_code   = substr(files, 1, 3),
       surveyid_year  = substr(files, 5, 8),
-      survey_acronym = "SURV",
+      survey_acronym = acronym,
+      vermast        = version("M"),
+      veralt         = version("A"),
       module         = "PC-GROUP"
     ),
     file.path(main_dir, "_inventory", "inventory.fst")
@@ -246,4 +253,21 @@ test_that("aux_gdm_update() names the newest version of a grouped survey", {
   # One row for each survey, in whatever order the inventory lists the files
   expect_identical(run_gdm_update(files)$survey_id, newest)
   expect_identical(run_gdm_update(rev(files))$survey_id, newest)
+})
+
+test_that("versions are compared as numbers, whatever the case of the acronym", {
+  files <- c(
+    "AAA_2010_SURV_V01_M_V100_A_PIP_PC-GROUP.dta",
+    "AAA_2010_SURV_V01_M_V99_A_PIP_PC-GROUP.dta",
+    "BBB_2011_surv_V01_M_V02_A_PIP_PC-GROUP.dta",
+    "BBB_2011_SURV_V01_M_V01_A_PIP_PC-GROUP.dta"
+  )
+
+  expect_identical(
+    run_gdm_update(files, acronym = c("SURV", "SURV", "surv", "SURV"))$survey_id,
+    c(
+      "AAA_2010_SURV_V01_M_V100_A_PIP_PC-GROUP",
+      "BBB_2011_SURV_V01_M_V02_A_PIP_PC-GROUP"
+    )
+  )
 })

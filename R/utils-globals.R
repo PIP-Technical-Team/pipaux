@@ -27,6 +27,9 @@ utils::globalVariables(c(
   "africa_split", "africa_split_code", "regionpcn", "regionpcn_code",
   "world", "world_code", "reg_pcn",
   
+  # GDM variables
+  "vermast", "veralt",
+  
   # Log variables
   "logmeta", "step", "event",
   
