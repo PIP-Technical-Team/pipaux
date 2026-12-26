@@ -244,6 +244,15 @@ test_that("a GDP made again with the same result sends no second copy", {
   expect_identical(copies(), 1L)
 })
 
+test_that("a record that cannot be read is reported, not taken for the first", {
+  fake <- local_aux_release()
+  testthat::local_mocked_bindings(
+    st_execution_info = function(...) list(state = "invalid", outcome = NULL),
+    .package = "stamp"
+  )
+  expect_error(aux_first_record("gdp", "aux"), "cannot be read")
+})
+
 test_that("a second refusal to write leaves unrelated tables free to run", {
   fake <- local_aux_release()
   save <- stamp::st_save

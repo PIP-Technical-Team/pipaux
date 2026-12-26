@@ -288,6 +288,7 @@ aux_last_run <- function(measure, alias) {
 aux_first_record <- function(measure, alias) {
   path    <- aux_table_path(measure)
   last    <- stamp::st_execution_info(path, alias = alias)$outcome
+  if (is.null(last)) cli::cli_abort("The record of {.val {measure}} cannot be read.")
   earlier <- last$previous_id
   while (!is.null(earlier)) {
     run <- stamp::st_execution_info(path, receipt_id = earlier,
