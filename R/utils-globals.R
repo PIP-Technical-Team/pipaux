@@ -23,7 +23,7 @@ utils::globalVariables(c(
   "weo_gdp_ppp2017", "NE.CON.PRVT.PC.KD", "NY.GDP.PCAP.KD",
   
   # Income groups and regions
-  "incgroup", "income_group_code", "income_group", "ssa_subregion_code",
+  "incgroup", "income_group_code", "i.welfare_type", "income_group", "ssa_subregion_code",
   "africa_split", "africa_split_code", "regionpcn", "regionpcn_code",
   "world", "world_code", "reg_pcn",
   

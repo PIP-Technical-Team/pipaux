@@ -1,5 +1,15 @@
 #' Create table with missing countries
 #'
+#' Lists the country-years that have no estimate from surveys: every year of a
+#' country without surveys in PFW and, for the other countries, the years in
+#' which neither GDP nor PCE has a value at any reporting level. A row of GDP
+#' or PCE without a value does not count as data.
+#'
+#' `welfare_type` is `"income"` when the country is high income in that year
+#' and `"consumption"` otherwise. A year without income group takes the next
+#' known group of the country or, after the last known one, that last group. A
+#' country without any known group is `"consumption"`.
+#'
 #' @inheritParams aux_cpi
 #' @inheritParams pipfun::load_from_gh
 #' @param verbose logical: If TRUE, print verbose output. Default is FALSE.
@@ -44,6 +54,8 @@ aux_missing_data <- function(action  = c("update", "load"),
     pop <- pipload::load_aux_data(measure = "pop", verbose = verbose)
 
     cl <- pipload::load_aux_data(measure = "country_list", verbose = verbose)
+
+    ig <- pipload::load_aux_data(measure = "income_groups", verbose = verbose)
 
     ref_years <- gls$PIP_REF_YEARS
 
@@ -137,9 +149,11 @@ aux_missing_data <- function(action  = c("update", "load"),
     # Join grid of countries with at least one survey in to the NAC data. Those
     # in the grid that are not in the NAC should be considered as missind data
     # as well Those that are in NAC but are not ingrid are those without survey,
-    # which we took care above
+    # which we took care above. A row without a value is not data: the GDP table
+    # keeps such rows, for example where a forecast is missing.
 
-    ct_nonac <- joyn::joyn(ct_sv, nac,
+    ct_nonac <- joyn::joyn(ct_sv,
+                            nac[!is.na(gdp) | !is.na(pce)],
                             by = c("country_code", "year"),
                             match_type = "1:m",
                             verbose = FALSE)
@@ -183,6 +197,29 @@ aux_missing_data <- function(action  = c("update", "load"),
     pop_md <-
       pop[ct_miss_data,
           on = c("country_code", "year")]
+
+# Add welfare type -----
+    # Gaps are filled over all reference years, not only over the missing ones,
+    # so the type of a year does not depend on which other years are missing.
+    ig_all <- ig[gr,
+                 on = c("country_code", "year"),
+                 .(country_code, year, income_group_code)]
+
+    setorder(ig_all, country_code, year)
+
+    ig_all[,
+           income_group_code := na_locf(na_focb(income_group_code)),
+           by = country_code]
+
+    # %in% is FALSE for a country without any known group
+    ig_all[,
+           welfare_type := fifelse(income_group_code %in% "HIC",
+                                   "income",
+                                   "consumption")]
+
+    pop_md[ig_all,
+           on = c("country_code", "year"),
+           welfare_type := i.welfare_type]
 
 ##  Save data                                                    ####
     key_cols <- c("country_code", "year")

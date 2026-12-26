@@ -1,5 +1,11 @@
 # pipaux 0.3.0
 
+- `aux_missing_data()` counts a year as missing when GDP and PCE have a row but
+  no value. Before, such years were left out of the list (Venezuela since 2015).
+- `aux_missing_data()` saves `welfare_type` again: income for high income
+  countries, consumption for the others. It now reads the `income_groups` table,
+  so that table must be updated first.
+
 # pipaux 0.2.0
 This version is for the development of the new pipeline. Main branch is DEV_v2. 
 

@@ -28,5 +28,14 @@ if \code{action = "update"} returns logical. If \code{action = "load"} returns
 a data.table
 }
 \description{
-Create table with missing countries
+Lists the country-years that have no estimate from surveys: every year of a
+country without surveys in PFW and, for the other countries, the years in
+which neither GDP nor PCE has a value at any reporting level. A row of GDP
+or PCE without a value does not count as data.
+}
+\details{
+\code{welfare_type} is \code{"income"} when the country is high income in that year
+and \code{"consumption"} otherwise. A year without income group takes the next
+known group of the country or, after the last known one, that last group. A
+country without any known group is \code{"consumption"}.
 }
