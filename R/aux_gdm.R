@@ -192,8 +192,15 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
                  "survey_acronym",
                  "survey_id")]
 
-  # Keep only one survey_id per key to avoid fan-out on merge
-  inv <- unique(inv, by = c("country_code", "surveyid_year", "survey_acronym"))
+  # Keep one survey_id per key, or the merge would repeat rows: the highest,
+  # which is the newest version. setorder() sorts the same on every computer.
+  inv[, survey_id := toupper(survey_id)]
+  setorder(inv, country_code, surveyid_year, survey_acronym, survey_id)
+  inv <- unique(
+    inv,
+    by       = c("country_code", "surveyid_year", "survey_acronym"),
+    fromLast = TRUE
+  )
 
   # Merge to add PIP survey_id
   df <- merge(df, inv,
@@ -221,8 +228,6 @@ aux_gdm_update <- function(owner   = getOption("pipfun.ghowner"),
     "pcn_survey_id",
     "survey_id"
   )]
-
-  df[, survey_id := toupper(survey_id)]
 
   # Convert LCU means to daily values
   # df$survey_mean_lcu <- df$survey_mean_lcu * (12/365)

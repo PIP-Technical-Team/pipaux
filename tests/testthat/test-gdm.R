@@ -146,7 +146,8 @@ test_that("gdm_validate_output() errors on duplicate key values", {
   bad <- make_gdm_output(
     country_code    = c("AAA", "AAA"),
     year            = c(2010L, 2010L),
-    reporting_level = c("national", "national")
+    reporting_level = c("national", "national"),
+    welfare_type    = c("consumption", "consumption")
   )
   expect_error(gdm_validate_output(gdm = bad, detail = FALSE))
 })
@@ -176,4 +177,73 @@ test_that("gdm_inventory_path() errors when the pipeline folder is not set", {
   withr::local_options(pipfun.main_dir = NULL)
 
   expect_error(gdm_inventory_path(), "pipeline folder is not set")
+})
+
+# aux_gdm_update() with made-up inputs --------------------------------------
+
+# Runs the update with the given inventory and returns the table to be saved
+run_gdm_update <- function(files) {
+  main_dir <- withr::local_tempdir()
+  dir.create(file.path(main_dir, "_inventory"))
+  fst::write_fst(
+    data.table::data.table(
+      filename       = files,
+      country_code   = substr(files, 1, 3),
+      surveyid_year  = substr(files, 5, 8),
+      survey_acronym = "SURV",
+      module         = "PC-GROUP"
+    ),
+    file.path(main_dir, "_inventory", "inventory.fst")
+  )
+  withr::local_options(pipfun.main_dir = main_dir)
+
+  saved <- NULL
+  aux   <- list(
+    pfw = data.table::data.table(
+      country_code   = c("AAA", "BBB"),
+      welfare_type   = c("consumption", "income"),
+      surveyid_year  = c(2010L, 2011L),
+      survey_year    = c(2010.5, 2011.5),
+      survey_acronym = "SURV",
+      inpovcal       = 1
+    ),
+    country_list = data.table::data.table(country_code = c("AAA", "BBB"))
+  )
+
+  testthat::local_mocked_bindings(
+    pip_aux_save = function(...) {
+      saved <<- list(...)
+      TRUE
+    },
+    .package = "pipaux"
+  )
+  testthat::local_mocked_bindings(
+    load_aux_data = function(measure, ...) data.table::copy(aux[[measure]]),
+    .package      = "pipload"
+  )
+  testthat::local_mocked_bindings(
+    load_from_gh = function(...) make_gdm_raw(),
+    .package     = "pipfun"
+  )
+
+  aux_gdm_update(owner = "owner", branch = "20260401_TEST", detail = FALSE)
+  saved$x
+}
+
+test_that("aux_gdm_update() names the newest version of a grouped survey", {
+  files <- c(
+    "AAA_2010_SURV_V01_M_V01_A_PIP_PC-GROUP.dta",
+    "AAA_2010_SURV_v01_M_v03_A_PIP_PC-GROUP.dta",
+    "AAA_2010_SURV_V01_M_V02_A_PIP_PC-GROUP.dta",
+    "BBB_2011_SURV_V02_M_V01_A_PIP_PC-GROUP.dta",
+    "BBB_2011_SURV_V01_M_V02_A_PIP_PC-GROUP.dta"
+  )
+  newest <- c(
+    "AAA_2010_SURV_V01_M_V03_A_PIP_PC-GROUP",
+    "BBB_2011_SURV_V02_M_V01_A_PIP_PC-GROUP"
+  )
+
+  # One row for each survey, in whatever order the inventory lists the files
+  expect_identical(run_gdm_update(files)$survey_id, newest)
+  expect_identical(run_gdm_update(rev(files))$survey_id, newest)
 })
