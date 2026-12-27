@@ -323,10 +323,24 @@ aux_with_inputs <- function(measures, inputs = .AUX_INPUTS) {
   ordered
 }
 
-aux_request <- function(measure, input, sources, values) {
+# The first request format hashed the value twice. Preserve that component
+# only if the same value reproduces the entire saved digest. New inputs use
+# the portable representation on every machine.
+aux_value_hash <- function(values, previous) {
+  current <- stamp::st_hash_obj(values, method = "obj-v2")
+  if (is.null(previous) || identical(hash_code(current), previous)) {
+    return(current)
+  }
+  legacy <- stamp:::.st_legacy_hashes(values)
+  matched <- which(vapply(legacy, hash_code, character(1)) == previous)
+  if (length(matched)) legacy[[matched[[1L]]]] else current
+}
+
+aux_request <- function(measure, input, sources, values, last = NULL) {
   component <- function(x) {
     list(hash = hash_code(x), algorithm = "siphash13", schema = "pipaux-1")
   }
+  previous <- last$request$components$values$hash
   files <- sort(names(sources) %||% character(), method = "radix")
   list(
     schema  = 1L,
@@ -339,7 +353,7 @@ aux_request <- function(measure, input, sources, values) {
     components = list(
       calculation = component(aux_code_hash(measure)),
       files       = component(c("files", paste(files, sources[files]))),
-      values      = component(stamp::st_hash_obj(values))
+      values      = component(aux_value_hash(values, previous))
     ),
     semantic_schema = NULL,
     semantic        = list(),
@@ -393,8 +407,7 @@ aux_builder <- function(args, files, values, published) {
 
 # Every calculation error has a class. Only stamp's save can leave an
 # unknown failure. Name it before planning so stamp can retry the save.
-aux_previous_failure <- function(measure, alias, request, reviewed) {
-  last <- aux_last_run(measure, alias)
+aux_previous_failure <- function(measure, alias, request, reviewed, last) {
   if (identical(last$outcome, "failed_unknown")) {
     stamp::st_record_outcome(
       request$path, "failed", last$request, alias = alias,
@@ -451,10 +464,11 @@ aux_plan <- function(measures, inputs, args = NULL, reviewed = character()) {
         msg <- conditionMessage(value)
       } else {
         values[[m]] <- value
-        request <- aux_request(m, input, sources, value)
+        last <- aux_last_run(m, alias)
+        request <- aux_request(m, input, sources, value, last)
         if (update) {
           request <- tryCatch(
-            aux_previous_failure(m, alias, request, reviewed), error = identity
+            aux_previous_failure(m, alias, request, reviewed, last), error = identity
           )
         }
         if (inherits(request, "error")) {

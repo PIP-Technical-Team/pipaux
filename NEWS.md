@@ -1,5 +1,6 @@
 # pipaux (development version)
 
+- An R upgrade alone no longer changes the identity of an auxiliary input.
 - stamp now chooses and saves auxiliary tables using their input files,
   other tables, calculation code and changing values. The first update of
   an older release saves new versions once.
