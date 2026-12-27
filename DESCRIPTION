@@ -40,7 +40,7 @@ Suggests:
     httr,
     wbstats
 Imports: 
-    stamp (>= 0.1.0),
+    stamp (>= 0.1.1.9001),
     haven,
     fst,
     readr,
