@@ -63,7 +63,7 @@ Imports:
     rlang
 VignetteBuilder: knitr
 Remotes: 
-    github::randrescastaneda/stamp@5e56bf43eb43ede93979d1a5c9cf7bc2ccfda34b,
+    github::randrescastaneda/stamp@3c85e4d3219dfd47be1419720fcb615adfc145c9,
     github::PIP-Technical-Team/pipload@4ef0d90a974cb6ff0725da69373bde421dd04ad5,
     github::PIP-Technical-Team/pipfun@e58afe235602900be948a92df83206fe2f42ae6f,
     github::PIP-Technical-Team/myrror
