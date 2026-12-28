@@ -273,11 +273,22 @@ aux_code_check <- function(ns = asNamespace("pipaux")) {
 # The last run of a table that was not merely blocked, or NULL
 aux_last_run <- function(measure, alias) {
   path <- aux_table_path(measure)
-  run  <- stamp::st_execution_info(path, alias = alias)$outcome
+  info <- stamp::st_execution_info(path, alias = alias)
+  if (identical(info$state, "invalid")) {
+    cli::cli_abort("The record of {.val {measure}} is invalid ({info$reason}).")
+  }
+  run <- info$outcome
   while (!is.null(run) && run$outcome == "blocked") {
     if (is.null(run$previous_id)) return(NULL)
-    run <- stamp::st_execution_info(path, receipt_id = run$previous_id,
-                                    alias = alias)$outcome
+    info <- stamp::st_execution_info(
+      path, receipt_id = run$previous_id, alias = alias
+    )
+    if (identical(info$state, "invalid")) {
+      cli::cli_abort(
+        "The record of {.val {measure}} is invalid ({info$reason})."
+      )
+    }
+    run <- info$outcome
   }
   run
 }
@@ -286,13 +297,21 @@ aux_last_run <- function(measure, alias) {
 # "unchanged" table when the drive was lost after a save and before its record:
 # the copy of that save has not gone out.
 aux_first_record <- function(measure, alias) {
-  path    <- aux_table_path(measure)
-  last    <- stamp::st_execution_info(path, alias = alias)$outcome
-  if (is.null(last)) cli::cli_abort("The record of {.val {measure}} cannot be read.")
+  path <- aux_table_path(measure)
+  info <- stamp::st_execution_info(path, alias = alias)
+  if (identical(info$state, "invalid") || is.null(info$outcome)) {
+    cli::cli_abort("The record of {.val {measure}} cannot be read.")
+  }
+  last <- info$outcome
   earlier <- last$previous_id
   while (!is.null(earlier)) {
-    run <- stamp::st_execution_info(path, receipt_id = earlier,
-                                    alias = alias)$outcome
+    prev <- stamp::st_execution_info(
+      path, receipt_id = earlier, alias = alias
+    )
+    if (identical(prev$state, "invalid") || is.null(prev$outcome)) {
+      cli::cli_abort("The record of {.val {measure}} cannot be read.")
+    }
+    run <- prev$outcome
     if (startsWith(run$outcome, "success_")) {
       return(!identical(run$output$version_id, last$output$version_id))
     }
@@ -464,18 +483,24 @@ aux_plan <- function(measures, inputs, args = NULL, reviewed = character()) {
         msg <- conditionMessage(value)
       } else {
         values[[m]] <- value
-        last <- aux_last_run(m, alias)
-        request <- aux_request(m, input, sources, value, last)
-        if (update) {
-          request <- tryCatch(
-            aux_previous_failure(m, alias, request, reviewed, last), error = identity
-          )
-        }
-        if (inherits(request, "error")) {
-          reason <- "publication_failed"
-          msg <- conditionMessage(request)
+        last <- tryCatch(aux_last_run(m, alias), error = identity)
+        if (inherits(last, "error")) {
+          reason <- "invalid_state"
+          msg <- conditionMessage(last)
         } else {
-          requests[[m]] <- request
+          request <- aux_request(m, input, sources, value, last)
+          if (update) {
+            request <- tryCatch(
+              aux_previous_failure(m, alias, request, reviewed, last),
+              error = identity
+            )
+          }
+          if (inherits(request, "error")) {
+            reason <- "publication_failed"
+            msg <- conditionMessage(request)
+          } else {
+            requests[[m]] <- request
+          }
         }
       }
     }

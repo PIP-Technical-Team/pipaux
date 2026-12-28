@@ -425,3 +425,30 @@ test_that("an alias from another release cannot receive the update log", {
 test_that("the years of missing_data follow the rule of pipfun", {
   expect_identical(aux_ref_years(), pipfun::pip_create_globals()$PIP_REF_YEARS)
 })
+
+test_that("a damaged sibling proof blocks only that measure and its children", {
+  fake <- local_aux_release()
+  first <- update_aux_measures(c("regions", "countries"))
+  expect_true(all(first$status == "built"))
+
+  pfw_vdir <- stamp:::.st_version_dir(
+    "pfw.qs2",
+    first[measure == "pfw", version_id],
+    alias = "aux"
+  )
+  fs::dir_delete(pfw_vdir)
+
+  pending <- aux_pending(c("regions", "pfw", "countries"))
+  expect_identical(pending$measure, c("pfw", "countries"))
+  expect_identical(pending$status, c("blocked", "blocked"))
+  expect_identical(pending$reason, c("invalid_state", "failed_parent"))
+
+  fake$input$country_list[1, region := "Updated"]
+  second <- update_aux_measures(c("regions", "countries"))
+  expect_identical(second[measure == "regions", status], "built")
+  expect_identical(second[measure == "pfw", status], "blocked")
+  expect_identical(second[measure == "pfw", reason], "invalid_state")
+  expect_identical(second[measure == "countries", status], "blocked")
+  expect_identical(second[measure == "countries", reason], "failed_parent")
+})
+
